@@ -828,12 +828,43 @@
       : null;
     const REMOTE = Boolean(sb);
 
-    const SUN_SVG = `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+    const SUN_SVG = `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l1.41 1.41M19.07 4.93l1.41 1.41"/></svg>`;
     const MOON_SVG = `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
     const CAM_SVG = `<svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
 
     const foldText = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
-    const makeAcronym = (s) => foldText(s).split(/[^a-z0-9]+/).filter(Boolean).map((w) => w[0]).join("");
+    const STOP_WORDS = new Set(["va", "cua", "cac", "trong", "cho", "voi", "ve", "la", "tu"]);
+
+    function getAutoAcronyms(s) {
+      const raw = foldText(s);
+      const cleaned = raw.replace(/\([^)]*\)/g, " ").replace(/[-–—:/]/g, " ");
+      const words = cleaned.split(/[^a-z0-9]+/).filter(Boolean);
+      if (!words.length) return [];
+
+      const acronyms = new Set();
+      acronyms.add(words.map((w) => w[0]).join(""));
+
+      const coreWords = words.filter((w) => !STOP_WORDS.has(w));
+      if (coreWords.length) acronyms.add(coreWords.map((w) => w[0]).join(""));
+
+      const parts = raw.split(/[-–—:/]/).map((p) => p.trim()).filter(Boolean);
+      if (parts.length > 1) {
+        const lastWords = parts[parts.length - 1].split(/[^a-z0-9]+/).filter((w) => w && !STOP_WORDS.has(w));
+        if (lastWords.length >= 2) acronyms.add(lastWords.map((w) => w[0]).join(""));
+      }
+
+      const andSplit = cleaned.split(/\bva\b/).map((p) => p.trim()).filter(Boolean);
+      if (andSplit.length > 1) {
+        andSplit.forEach((seg) => {
+          const segWords = seg.split(/[^a-z0-9]+/).filter((w) => w && !STOP_WORDS.has(w));
+          if (segWords.length >= 2) acronyms.add(segWords.map((w) => w[0]).join(""));
+        });
+      }
+
+      return Array.from(acronyms).filter((a) => a.length >= 2);
+    }
+
+    const makeAcronym = (s) => getAutoAcronyms(s)[0] || "";
 
     function getCoursePool() {
       const map = new Map();
@@ -841,16 +872,20 @@
         const clean = String(name || "").trim();
         if (!clean) return;
         const key = foldText(clean);
+        const autoAliases = getAutoAcronyms(clean);
         if (!map.has(key)) {
-          map.set(key, { name: clean, aliases: new Set(aliases.map(foldText)), count });
+          map.set(key, { name: clean, aliases: new Set([...aliases, ...autoAliases].map(foldText)), count });
         } else {
           const entry = map.get(key);
-          aliases.forEach((a) => entry.aliases.add(foldText(a)));
+          [...aliases, ...autoAliases].forEach((a) => entry.aliases.add(foldText(a)));
           entry.count += count;
         }
       };
+
       COURSE_CATALOG.forEach((c) => upsert(c.name, c.aliases || [], 0));
-      state.items.forEach((it) => upsert(getCourseName(it), [], 1));
+      state.allCourseNames.forEach((name) => upsert(name, [], 1));
+      state.items.forEach((it) => upsert(getCourseName(it), [], 0));
+
       return Array.from(map.values()).map((entry) => ({
         name: entry.name,
         folded: foldText(entry.name),
@@ -874,14 +909,13 @@
       for (const c of pool) {
         let score = 0;
         if (c.folded === q || c.aliases.includes(q) || c.aliases.includes(qNoSpace)) score += 200;
-        else if (c.acronym === qNoSpace) score += 160;
-        else if (c.acronym.startsWith(qNoSpace) && qNoSpace.length >= 2) score += 120;
-        else if (c.aliases.some((a) => a.startsWith(qNoSpace))) score += 110;
+        else if (c.aliases.some((a) => a === qNoSpace)) score += 160;
+        else if (c.aliases.some((a) => a.startsWith(qNoSpace)) && qNoSpace.length >= 2) score += 120;
         else if (c.folded.startsWith(q)) score += 100;
         else if (c.folded.includes(q)) score += 70;
         else if (c.aliases.some((a) => a.includes(qNoSpace))) score += 60;
 
-        const tokenHits = qTokens.filter((t) => c.folded.includes(t) || c.acronym.includes(t) || c.aliases.some((a) => a.includes(t))).length;
+        const tokenHits = qTokens.filter((t) => c.folded.includes(t) || c.aliases.some((a) => a.includes(t))).length;
         if (tokenHits > 0) score += tokenHits * 25;
         if (tokenHits === qTokens.length && qTokens.length > 1) score += 40;
 
@@ -905,7 +939,7 @@
           <button type="button" data-pick-course="${esc(c.name)}" class="border-theme flex w-full items-center justify-between gap-2 border-b px-3.5 py-2.5 text-left last:border-b-0 hover:opacity-80">
             <div class="min-w-0">
               <p class="text-main truncate text-xs font-bold">${esc(c.name)}</p>
-              <p class="text-muted text-[10px] font-medium uppercase">${esc(c.acronym)}${c.aliases.length ? ` · ${esc(c.aliases.slice(0, 2).join(", "))}` : ""}</p>
+              <p class="text-muted text-[10px] font-medium uppercase">${esc(c.acronym)}${c.aliases.length > 1 ? ` · ${esc(c.aliases.filter((a) => a !== c.acronym).slice(0, 2).join(", "))}` : ""}</p>
             </div>
             ${c.count > 0 ? `<span class="badge-chip shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold">${c.count} tin</span>` : ""}
           </button>
@@ -996,6 +1030,7 @@
 
     const state = {
       items: [],
+      allCourseNames: [],
       authUser: null,
       loading: REMOTE,
       loadingMore: false,
@@ -1133,6 +1168,17 @@
     }
 
     const PUBLIC_LISTING_COLUMNS = "id,title,course,school,program,year,condition,types,price,sale_price,note,images,status,seller_name,seller_id,created_at";
+
+    async function fetchAllCourseNames() {
+      if (!REMOTE) return;
+      const { data, error } = await sb
+        .from("listings")
+        .select("course")
+        .not("course", "is", null);
+      if (!error && Array.isArray(data)) {
+        state.allCourseNames = data.map((r) => r.course).filter(Boolean);
+      }
+    }
 
     async function fetchItemsRemote({ append = false } = {}) {
       if (append) {
@@ -1338,10 +1384,17 @@
         setAuthUser(session?.user || null);
         if (event === "PASSWORD_RECOVERY") openOverlay(resetPasswordModal);
         fetchItemsRemote();
+        fetchAllCourseNames();
         if (profileDrawer.classList.contains("is-open")) renderProfileDrawer();
       });
       fetchItemsRemote();
-      window.addEventListener("focus", () => { if (Date.now() - state.lastFetch > 30000) fetchItemsRemote(); });
+      fetchAllCourseNames();
+      window.addEventListener("focus", () => {
+        if (Date.now() - state.lastFetch > 30000) {
+          fetchItemsRemote();
+          fetchAllCourseNames();
+        }
+      });
     }
 
     const fmtPrice = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
@@ -1507,8 +1560,9 @@
       const qNoSpace = q.replace(/\s+/g, "");
       const courseName = getCourseName(it);
       const haystack = foldText(`${courseName} ${it.title} ${(it.types || []).join(" ")} ${it.school} ${it.program}`);
-      const acr = makeAcronym(courseName);
-      if (haystack.includes(q) || acr.includes(qNoSpace)) return true;
+      const autoAcrs = getAutoAcronyms(courseName);
+
+      if (haystack.includes(q) || autoAcrs.some((a) => a.includes(qNoSpace))) return true;
 
       const entry = COURSE_CATALOG.find((c) => foldText(c.name) === foldText(courseName));
       if (entry && entry.aliases.some((a) => foldText(a).includes(qNoSpace))) return true;
@@ -2042,6 +2096,7 @@
       if (error) { err.textContent = authErrorVi(error); err.classList.remove("hidden"); return; }
       setAuthUser(data.user); e.target.reset(); closeAuth(); toast(`Chào mừng ${state.authUser.name}!`);
       await fetchItemsRemote();
+      await fetchAllCourseNames();
     });
 
     document.getElementById("register-form").addEventListener("submit", async (e) => {
@@ -2064,7 +2119,9 @@
       }
       form.reset();
       if (!data.session) { openAuth("login"); toast("Đã gửi email xác nhận. Bấm link trong email rồi đăng nhập nhé."); return; }
-      setAuthUser(data.user); closeAuth(); toast(`Tạo tài khoản thành công — ${name}`); await fetchItemsRemote();
+      setAuthUser(data.user); closeAuth(); toast(`Tạo tài khoản thành công — ${name}`);
+      await fetchItemsRemote();
+      await fetchAllCourseNames();
     });
 
     document.getElementById("open-post").addEventListener("click", openPost);
@@ -2140,6 +2197,7 @@
         }
         const item = { ...rowToItem(data), contact: base.contact };
         state.items.unshift(item);
+        state.allCourseNames.push(item.course);
         state.nextOffset += 1;
         state.draftImages = []; renderPreviews(); form.reset(); closePost(); renderList(); toast("Đã đăng tin thành công");
       } catch (ex) {
@@ -2181,6 +2239,7 @@
 
       const saved = await syncItem(it);
       if (!saved && REMOTE) return;
+      if (!state.allCourseNames.includes(courseVal)) state.allCourseNames.push(courseVal);
       closeEditPostModal();
       renderList();
       openDetail(it.id);
@@ -2248,7 +2307,6 @@
       const notices = [
         "Pass xong nhớ bấm Đã bán hoặc Xóa tin nhé — đỡ mất công trả lời tin nhắn hỏi mua.",
         "Kiểm tra kỹ ấn bản, số trang và ghi chú trước khi chốt nhận.",
-    
         "Ưu tiên hẹn giao nhận rõ ràng, lịch sự.",
       ];
       const track = document.getElementById("ticker-track");
