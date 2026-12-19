@@ -122,6 +122,30 @@
       color: #16130F;
     }
 
+    /* ===== THANH THÔNG BÁO CHẠY NGANG ===== */
+    .ticker-wrap {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .ticker-pill {
+      background-color: var(--badge-bg);
+      color: var(--brand);
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: rebook-ticker 28s linear infinite;
+    }
+    .ticker-wrap:hover .ticker-track,
+    .ticker-wrap:focus-within .ticker-track {
+      animation-play-state: paused;
+    }
+    @keyframes rebook-ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
     .overlay-backdrop {
       opacity: 0;
       pointer-events: none;
@@ -232,11 +256,24 @@
         animation: none;
         transition: none;
       }
+      .ticker-track {
+        animation: none;
+        flex-wrap: wrap;
+        width: auto;
+      }
     }
   </style>
 </head>
 <body class="min-h-screen">
   <div class="mx-auto max-w-7xl px-4 pb-28 pt-4 sm:pt-6">
+    <!-- THANH THÔNG BÁO CHẠY NGANG -->
+    <div class="ticker-wrap mb-3 flex items-center gap-3 overflow-hidden rounded-2xl px-3.5 py-2 text-xs shadow-sm" role="region" aria-label="Thông báo ReBook">
+      <span class="ticker-pill shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold">Lưu ý</span>
+      <div class="min-w-0 flex-1 overflow-hidden">
+        <div id="ticker-track" class="ticker-track font-medium"></div>
+      </div>
+    </div>
+
     <!-- HEADER -->
     <header class="surface-header sticky top-3 z-30 mb-6 rounded-3xl px-5 py-3 shadow-sm sm:px-6">
       <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-5">
@@ -2205,6 +2242,23 @@
         if (drawer.classList.contains("is-open")) return setFilterOpen(false);
       }
     });
+
+    // ===== KHỞI TẠO THANH CHỮ CHẠY NGANG =====
+    (function initTicker() {
+      const notices = [
+        "Pass xong nhớ bấm Đã bán hoặc Xóa tin nhé — đỡ mất công trả lời tin nhắn hỏi mua mãi.",
+        "Kiểm tra kỹ ấn bản, số trang và ghi chú trước khi chốt nhận.",
+        "Gõ tắt KTTC, TCDN, NLKT... vẫn tìm ra tên môn chuẩn.",
+        "Ưu tiên hẹn giao nhận rõ ràng, lịch sự quanh khu vực trường.",
+      ];
+      const track = document.getElementById("ticker-track");
+      if (!track) return;
+      const renderGroup = (hidden) =>
+        `<div class="flex shrink-0 items-center gap-8 pr-8"${hidden ? ' aria-hidden="true"' : ""}>` +
+        notices.map((txt) => `<span class="whitespace-nowrap">${esc(txt)}<span class="ml-8 opacity-40">•</span></span>`).join("") +
+        `</div>`;
+      track.innerHTML = renderGroup(false) + renderGroup(true);
+    })();
 
     applyTheme(getPreferredTheme());
     initFiltersAndSelects();
