@@ -4,8 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#F6F2EA" />
-  <title>ReBook — Giáo trình cũ cho sinh viên</title>
-  <link rel="icon" type="image/png" href="/favicon.png" />
+  <meta name="description" content="ReBook — nền tảng trao đổi, mua bán giáo trình và tài liệu học tập đã qua sử dụng dành cho sinh viên Đà Nẵng." />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ReBook" />
+  <meta property="og:title" content="ReBook — Giáo trình cũ cho sinh viên" />
+  <meta property="og:description" content="Chuyền tay tri thức — Đánh thức tiềm năng. Tìm và trao đổi giáo trình, tài liệu học tập." />
+  <meta property="og:url" content="https://rebookdanang.vercel.app/" />
+  <title>ReBook — Mua bán giáo trình và tài liệu học tập</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
@@ -153,6 +160,7 @@
       transform: scale(1);
     }
 
+
     .toast-in { animation: toast .25s ease; }
     @keyframes toast {
       from { transform: translateY(8px); opacity: 0; }
@@ -270,10 +278,10 @@
             class="surface-card grid h-10 w-10 place-items-center rounded-full text-brand transition hover:opacity-85">
             <span data-theme-icon></span>
           </button>
-          <button id="open-cart" type="button" class="btn-secondary relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-bold transition hover:opacity-90">
+          <button id="open-cart" type="button" aria-label="Đã lưu" title="Đã lưu"
+            class="btn-secondary relative inline-flex h-10 w-10 items-center justify-center rounded-full transition hover:opacity-90">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.5L22 7H6"/></svg>
-            <span>Giỏ</span>
-            <span data-cart-badge class="btn-primary hidden rounded-full px-1.5 py-0.5 text-[10px] font-extrabold">0</span>
+            <span data-cart-badge class="btn-primary hidden absolute -right-1 -top-1 grid h-5 min-w-[20px] place-items-center rounded-full px-1 text-[10px] font-extrabold">0</span>
           </button>
           <button id="open-profile" type="button" class="btn-secondary inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition hover:opacity-90">
             <span id="header-account-label">Hồ sơ</span>
@@ -436,8 +444,7 @@
         <span id="cart-total" class="text-brand text-2xl font-extrabold">0đ</span>
       </div>
       <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <button id="cart-copy-zalo" type="button" class="btn-secondary rounded-2xl py-3 text-xs font-bold">Copy danh sách Zalo</button>
-        <button id="cart-checkout" type="button" class="btn-primary rounded-2xl py-3 text-xs font-bold shadow-sm">Xác nhận đặt mua</button>
+        <button id="cart-copy-zalo" type="button" class="btn-primary rounded-2xl py-3 text-xs font-bold shadow-sm sm:col-span-2">Sao chép danh sách để gửi Zalo</button>
       </div>
     </div>
   </aside>
@@ -470,7 +477,7 @@
         <button type="button" data-close="auth" class="btn-ghost rounded-full px-3 py-1.5 text-sm font-semibold">Đóng</button>
       </div>
       <p id="auth-note" class="badge-chip mt-2 rounded-2xl px-3.5 py-2.5 text-xs font-medium">
-        Tài khoản được bảo mật bởi Supabase Auth. Nên dùng email sinh viên để người mua dễ tin tưởng.
+        Tài khoản được xác thực an toàn qua Supabase Auth.
       </p>
 
       <div class="badge-chip mt-4 grid grid-cols-2 gap-1.5 rounded-2xl p-1">
@@ -485,17 +492,11 @@
         <label class="text-main block text-sm font-semibold">Mật khẩu
           <input name="password" type="password" required class="form-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm font-normal" placeholder="••••••••" />
         </label>
-        <p id="login-error" class="text-sale hidden text-xs font-semibold"></p>
+        <div class="flex items-center justify-between gap-3">
+          <p id="login-error" class="text-sale hidden text-xs font-semibold"></p>
+          <button type="button" id="forgot-password" class="text-brand ml-auto text-xs font-bold underline underline-offset-2">Quên mật khẩu?</button>
+        </div>
         <button type="submit" class="btn-primary w-full rounded-2xl py-3 text-sm font-bold">Đăng nhập</button>
-        <button type="button" id="forgot-btn" class="text-brand w-full py-1 text-center text-xs font-semibold underline">Quên mật khẩu?</button>
-      </form>
-      <form id="recovery-form" class="mt-4 hidden space-y-3">
-        <p class="text-main text-sm font-bold">Đặt mật khẩu mới</p>
-        <label class="text-main block text-sm font-semibold">Mật khẩu mới (tối thiểu 8 ký tự)
-          <input name="password" type="password" required minlength="8" autocomplete="new-password" class="form-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm font-normal" />
-        </label>
-        <p id="recovery-error" class="text-sale hidden text-xs font-semibold"></p>
-        <button type="submit" class="btn-primary w-full rounded-2xl py-3 text-sm font-bold">Lưu mật khẩu mới</button>
       </form>
 
       <form id="register-form" class="mt-4 hidden space-y-3">
@@ -511,13 +512,26 @@
         <label class="text-main block text-sm font-semibold">Trường
           <select name="school" class="form-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm font-normal"></select>
         </label>
-        <label class="text-main block text-sm font-semibold">Mật khẩu (tối thiểu 6 ký tự)
+        <label class="text-main block text-sm font-semibold">Mật khẩu (tối thiểu 8 ký tự)
           <input name="password" type="password" required minlength="8" autocomplete="new-password" class="form-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm font-normal" />
         </label>
         <p id="register-error" class="text-sale hidden text-xs font-semibold"></p>
         <button type="submit" class="btn-primary w-full rounded-2xl py-3 text-sm font-bold">Tạo tài khoản</button>
       </form>
     </div>
+  </div>
+
+  <!-- MODAL ĐẶT LẠI MẬT KHẨU -->
+  <div id="reset-password-modal" class="overlay-backdrop fixed inset-0 z-50 hidden items-end justify-center bg-black/50 backdrop-blur-[1px] sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="reset-password-title">
+    <form id="reset-password-form" class="sheet w-full rounded-t-3xl p-6 sm:max-w-md sm:rounded-3xl">
+      <h2 id="reset-password-title" class="text-brand text-lg font-extrabold">Đặt lại mật khẩu</h2>
+      <p class="text-muted mt-1 text-xs">Tạo mật khẩu mới có ít nhất 8 ký tự.</p>
+      <label class="text-main mt-4 block text-sm font-semibold">Mật khẩu mới
+        <input name="password" type="password" minlength="8" required autocomplete="new-password" class="form-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm font-normal" />
+      </label>
+      <p id="reset-password-error" class="text-sale mt-2 hidden text-xs font-semibold"></p>
+      <button type="submit" class="btn-primary mt-4 w-full rounded-2xl py-3 text-sm font-bold">Lưu mật khẩu mới</button>
+    </form>
   </div>
 
   <!-- MODAL CHI TIẾT SÁCH -->
@@ -605,7 +619,7 @@
           <label id="image-upload-label" class="badge-chip mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--border)] px-4 py-3 text-sm font-semibold transition hover:opacity-90">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
             <span>Chọn ảnh từ máy</span>
-            <input id="image-input" type="file" accept="image/jpeg,image/png,image/webp,image/heic" multiple class="hidden" />
+            <input id="image-input" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />
           </label>
         </div>
 
@@ -723,18 +737,17 @@
 
     const THEME_KEY = "rebook.theme.v2";
     const CART_KEY = "rebook.cart.v2";
-    const ORDERS_KEY = "rebook.orders.v2";
 
     // ===== CẤU HÌNH SUPABASE =====
     // Điền 2 giá trị dưới đây (Supabase → Project Settings → API).
+    // Thiếu cấu hình Supabase: ứng dụng dừng các thao tác dữ liệu, không chạy dữ liệu giả.
     const SUPABASE_URL = "https://rdmnbwptpoulezdhnqdz.supabase.co";       // ví dụ: "https://abcdxyz.supabase.co"
     const SUPABASE_ANON_KEY = "sb_publishable_nX8eA2vrnS9HAl6S7rjvnA_fVJDf4uU";  // khóa "anon public" (an toàn để đặt ở phía client)
     const BUCKET = "book-images";
-    const PUBLIC_COLS = "id,created_at,seller_id,seller_name,title,course,school,program,year,condition,types,price,sale_price,note,images,status";
-    const OFFLINE_MSG = "Không kết nối được máy chủ. Vui lòng kiểm tra mạng và tải lại trang.";
     const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
+    const REMOTE = Boolean(sb);
     const now = Date.now();
 
     const SUN_SVG = `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
@@ -745,7 +758,6 @@
       if (program === "Toàn phần") return "prog-full";
       return "prog-standard";
     }
-
 
     function getPreferredTheme() {
       const saved = localStorage.getItem(THEME_KEY);
@@ -779,13 +791,11 @@
     }
 
     const state = {
-      items: [],
-      offline: !sb,
+      items: loadItems(),
       authUser: null,
-      loading: Boolean(sb),
+      loading: REMOTE,
       lastFetch: 0,
       cartsByKey: loadJson(CART_KEY, {}),
-      ordersByKey: loadJson(ORDERS_KEY, {}),
       editingDiscountId: "",
       editingPostId: "",
       mineOnly: false,
@@ -809,7 +819,7 @@
       if (!el) return;
       clearTimeout(overlayTimers.get(el));
       el.classList.remove("hidden");
-      if (el === profileDrawer || el === detailModal || el === postModal || el === editPostModal || el === authModal || el === discountModal || el === lightboxEl) {
+      if (el === profileDrawer || el === detailModal || el === postModal || el === editPostModal || el === authModal || el === resetPasswordModal || el === discountModal || el === lightboxEl) {
         el.classList.add("flex");
       }
       requestAnimationFrame(() => {
@@ -863,6 +873,7 @@
     const toggleFilterBtn = document.getElementById("toggle-filter-btn");
     const profileDrawer = document.getElementById("profile-drawer");
     const authModal = document.getElementById("auth-modal");
+    const resetPasswordModal = document.getElementById("reset-password-modal");
     const detailModal = document.getElementById("detail-modal");
     const postModal = document.getElementById("post-modal");
     const editPostModal = document.getElementById("edit-post-modal");
@@ -875,7 +886,6 @@
     function bucketKey() { const u = currentUser(); return u ? `user:${u.id}` : "guest"; }
     function getCartIds() { const arr = state.cartsByKey[bucketKey()]; return Array.isArray(arr) ? arr : []; }
     function setCartIds(ids) { state.cartsByKey[bucketKey()] = Array.from(new Set(ids)); saveJson(CART_KEY, state.cartsByKey); renderCartUI(); }
-    function getOrders() { const arr = state.ordersByKey[bucketKey()]; return Array.isArray(arr) ? arr : []; }
     function isMineItem(it) { const u = currentUser(); return Boolean(u) && it.sellerId === u.id; }
 
     function syncScrollLock() {
@@ -884,6 +894,7 @@
         cartDrawer.classList.contains("is-open") ||
         profileDrawer.classList.contains("is-open") ||
         authModal.classList.contains("is-open") ||
+        resetPasswordModal.classList.contains("is-open") ||
         detailModal.classList.contains("is-open") ||
         postModal.classList.contains("is-open") ||
         editPostModal.classList.contains("is-open") ||
@@ -902,39 +913,59 @@
       }
     }
 
+    function loadItems() { return []; }
+
     // ===== LỚP DỮ LIỆU (Supabase) =====
     function rowToItem(r) {
       return {
         id: r.id, title: r.title, course: r.course, school: r.school, program: r.program,
         year: r.year, condition: r.condition, types: r.types || [],
         price: r.price, salePrice: r.sale_price, note: r.note || "",
-        images: (Array.isArray(r.images) ? r.images : []).filter((u) => typeof u === "string" && /^https:\/\//i.test(u)), contact: r.contact || "", status: r.status || "available",
+        images: Array.isArray(r.images) ? r.images.map(safeImageUrl).filter(Boolean) : [], contact: "", status: r.status || "available",
         seller: r.seller_name, sellerId: r.seller_id,
         createdAt: new Date(r.created_at).getTime(),
       };
     }
 
+    const PUBLIC_LISTING_COLUMNS = "id,title,course,school,program,year,condition,types,price,sale_price,note,images,status,seller_name,seller_id,created_at";
+
     async function fetchItemsRemote() {
       state.loading = true;
-      const { data, error } = await sb.from("listings").select(state.authUser ? "*" : PUBLIC_COLS).order("created_at", { ascending: false }).limit(500);
+      const { data, error } = await sb.from("listings").select(PUBLIC_LISTING_COLUMNS).order("created_at", { ascending: false }).limit(100);
+      if (error) {
+        state.loading = false; state.lastFetch = Date.now();
+        toast("Không tải được tin đăng: " + error.message); renderList(); return;
+      }
+      const contactMap = new Map();
+      if (state.authUser) {
+        const { data: contacts, error: contactError } = await sb.from("listing_contacts").select("listing_id,contact");
+        if (contactError) console.error("Không tải được thông tin liên hệ:", contactError.message);
+        else (contacts || []).forEach((row) => contactMap.set(String(row.listing_id), row.contact || ""));
+      }
+      state.items = (data || []).map((row) => ({ ...rowToItem(row), contact: contactMap.get(String(row.id)) || "" }));
       state.loading = false;
       state.lastFetch = Date.now();
-      if (error) { toast("Không tải được tin đăng: " + error.message); renderList(); return; }
-      state.items = data.map(rowToItem);
       renderList();
     }
 
     async function syncItem(it) {
-      if (!sb) return;
+      if (!REMOTE) { toast("Máy chủ ReBook hiện chưa khả dụng."); return false; }
+      const user = currentUser();
+      if (!user) { toast("Bạn cần đăng nhập để cập nhật tin."); return false; }
       const { data, error } = await sb.from("listings").update({
         title: it.title, course: it.course, school: it.school, program: it.program, year: it.year,
         condition: it.condition, types: it.types, price: it.price, sale_price: it.salePrice || null,
-        note: it.note || "", contact: it.contact, status: it.status || "available",
+        note: it.note || "", status: it.status || "available",
       }).eq("id", it.id).select("id");
       if (error || !data?.length) {
         toast(error ? "Lưu thất bại: " + error.message : "Bạn không có quyền sửa tin này.");
-        await fetchItemsRemote();
+        await fetchItemsRemote(); return false;
       }
+      const { error: contactError } = await sb.from("listing_contacts").upsert({
+        listing_id: String(it.id), seller_id: user.id, contact: String(it.contact || "").trim(), updated_at: new Date().toISOString()
+      }, { onConflict: "listing_id" });
+      if (contactError) { toast("Tin đã lưu nhưng cập nhật liên hệ thất bại: " + contactError.message); await fetchItemsRemote(); return false; }
+      return true;
     }
 
     async function uploadImages(dataUrls, userId) {
@@ -955,20 +986,32 @@
       return paths.map((p) => sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl);
     }
 
+    const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+    const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
     function compressImage(file, maxDim = 1000, quality = 0.8) {
       return new Promise((resolve, reject) => {
+        if (!file || !ALLOWED_IMAGE_TYPES.has(file.type)) return reject(new Error("Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP."));
+        if (file.size > MAX_IMAGE_BYTES) return reject(new Error("Mỗi ảnh tối đa 10 MB."));
         const url = URL.createObjectURL(file);
         const img = new Image();
+        const cleanup = () => URL.revokeObjectURL(url);
         img.onload = () => {
-          const s = Math.min(1, maxDim / Math.max(img.width, img.height));
-          const c = document.createElement("canvas");
-          c.width = Math.max(1, Math.round(img.width * s));
-          c.height = Math.max(1, Math.round(img.height * s));
-          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          URL.revokeObjectURL(url);
-          resolve(c.toDataURL("image/jpeg", quality));
+          if (!img.naturalWidth || !img.naturalHeight || img.naturalWidth > 8000 || img.naturalHeight > 8000) {
+            cleanup(); reject(new Error("Kích thước ảnh không hợp lệ.")); return;
+          }
+          const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          const ctx = canvas.getContext("2d", { alpha: false });
+          if (!ctx) { cleanup(); reject(new Error("Trình duyệt không xử lý được ảnh.")); return; }
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          cleanup();
+          try { resolve(canvas.toDataURL("image/jpeg", quality)); }
+          catch (error) { reject(error); }
         };
-        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Không đọc được ảnh")); };
+        img.onerror = () => { cleanup(); reject(new Error("Không đọc được ảnh.")); };
         img.src = url;
       });
     }
@@ -995,20 +1038,20 @@
     }
 
     function initBackend() {
-      if (!sb) {
-        state.loading = false;
-        console.error("ReBook: không tải được supabase-js hoặc thiếu SUPABASE_URL / SUPABASE_ANON_KEY.");
+      if (!REMOTE) {
+        const note = document.getElementById("auth-note");
+        if (note) note.textContent = "ReBook chưa kết nối được máy chủ. Vui lòng thử tải lại sau.";
+        console.error("ReBook: Supabase chưa sẵn sàng. Lưu dữ liệu ngoại tuyến đã bị vô hiệu hóa.");
+        toast("Không thể kết nối máy chủ ReBook. Vui lòng thử lại sau.");
         renderList();
         return;
       }
       const note = document.getElementById("auth-note");
       if (note) note.textContent = "Tài khoản được bảo mật bởi Supabase Auth. Nên dùng email sinh viên để người mua dễ tin tưởng.";
-      let lastUid = null;
-      sb.auth.onAuthStateChange((_event, session) => {
+      sb.auth.onAuthStateChange((event, session) => {
         setAuthUser(session?.user || null);
-        if (_event === "PASSWORD_RECOVERY") showRecovery();
-        const uid = session?.user?.id || null;
-        if (uid !== lastUid) { lastUid = uid; fetchItemsRemote(); } else renderList();
+        if (event === "PASSWORD_RECOVERY") openOverlay(resetPasswordModal);
+        fetchItemsRemote();
         if (profileDrawer.classList.contains("is-open")) renderProfileDrawer();
       });
       fetchItemsRemote();
@@ -1017,6 +1060,14 @@
 
     const fmtPrice = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    function safeImageUrl(value) {
+      try {
+        const url = new URL(String(value || ""), window.location.origin);
+        const supabaseOrigin = new URL(SUPABASE_URL).origin;
+        if (url.protocol !== "https:") return "";
+        return (url.origin === supabaseOrigin || url.origin === window.location.origin) ? url.href : "";
+      } catch (_) { return ""; }
+    }
     const foldText = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
 
     function timeAgo(ts) {
@@ -1249,6 +1300,37 @@
       renderList();
     }
 
+    function getSellerContactUrl(it) {
+      const raw = String(it?.contact || "").trim();
+      if (!raw) return null;
+      if (/^https:\/\//i.test(raw)) {
+        try {
+          const url = new URL(raw);
+          if (url.protocol === "https:" && ["zalo.me", "www.zalo.me"].includes(url.hostname.toLowerCase())) return url.href;
+        } catch (_) { return null; }
+        return null;
+      }
+      const digits = raw.replace(/\D/g, "");
+      return digits.length >= 9 && digits.length <= 15 ? `https://zalo.me/${digits}` : null;
+    }
+
+    function buyOrContactSeller(id) {
+      const it = state.items.find((x) => x.id === id);
+      if (!it) return;
+      const msg = `Chào bạn, mình thấy bạn pass "${it.title}" trên ReBook (${fmtPrice(getPricing(it).effective)}). Sách còn không ạ?`;
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(msg).catch(() => {});
+
+      const href = getSellerContactUrl(it);
+      if (href) {
+        window.open(href, "_blank", "noopener,noreferrer");
+        toast("Đã copy lời nhắn mẫu & mở liên hệ người bán");
+      } else {
+        openDetail(id);
+        toast("Chưa có link Zalo/SĐT hợp lệ, đã mở chi tiết tin");
+      }
+    }
+
+
     function renderList() {
       renderAccountHeader();
       renderCartUI();
@@ -1274,7 +1356,7 @@
 
       const main = document.getElementById("list");
       if (!list.length) {
-        main.innerHTML = `<div class="surface-card text-muted col-span-full rounded-3xl border-dashed p-10 text-center text-sm">${state.loading ? "Đang tải tài liệu..." : (state.offline ? OFFLINE_MSG : (!state.items.length ? "Chưa có tin nào. Hãy là người đầu tiên đăng bán sách!" : "Không tìm thấy tài liệu phù hợp."))}</div>`;
+        main.innerHTML = `<div class="surface-card text-muted col-span-full rounded-3xl border-dashed p-10 text-center text-sm">${state.loading ? "Đang tải tài liệu..." : (REMOTE && !state.items.length ? "Chưa có tin nào. Hãy là người đầu tiên đăng bán sách!" : "Không tìm thấy tài liệu phù hợp.")}</div>`;
         return;
       }
 
@@ -1318,7 +1400,12 @@
             <div class="flex gap-1.5 px-3.5 pb-3">
               ${sold
                 ? `<button type="button" disabled class="badge-chip w-full rounded-xl py-1.5 text-xs font-bold opacity-60">Đã bán</button>`
-                : `<button type="button" data-cart-toggle="${esc(it.id)}" class="flex-1 rounded-xl py-1.5 text-xs font-bold transition ${inCart ? "badge-chip" : "btn-secondary hover:opacity-85"}">${inCart ? "✓ Trong giỏ" : "+ Thêm vào giỏ"}</button>`}
+                : `
+                  <button type="button" data-buy-now="${esc(it.id)}" class="btn-primary flex-1 rounded-xl py-1.5 text-xs font-bold transition hover:opacity-95">Mua / Liên hệ</button>
+                  <button type="button" data-cart-toggle="${esc(it.id)}" aria-label="${inCart ? "Bỏ khỏi đã lưu" : "Lưu sách"}" title="${inCart ? "Đã lưu" : "Lưu sách"}" class="grid w-9 shrink-0 place-items-center rounded-xl transition ${inCart ? "badge-chip" : "btn-secondary hover:opacity-85"}">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.5L22 7H6"/></svg>
+                  </button>
+                `}
               ${mine ? `<button type="button" data-edit-discount="${esc(it.id)}" class="btn-ghost rounded-xl px-2.5 py-1.5 text-xs font-bold">Chỉnh giá</button>` : ""}
             </div>
           </article>
@@ -1326,6 +1413,7 @@
       }).join("");
 
       main.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => openDetail(el.dataset.open)));
+      main.querySelectorAll("[data-buy-now]").forEach((btn) => btn.addEventListener("click", (e) => { e.stopPropagation(); buyOrContactSeller(btn.dataset.buyNow); }));
       main.querySelectorAll("[data-cart-toggle]").forEach((btn) => btn.addEventListener("click", (e) => { e.stopPropagation(); addToCart(btn.dataset.cartToggle); }));
       main.querySelectorAll("[data-edit-discount]").forEach((btn) => btn.addEventListener("click", (e) => { e.stopPropagation(); openDiscountModal(btn.dataset.editDiscount); }));
     }
@@ -1386,9 +1474,7 @@
       const imgs = Array.isArray(it.images) ? it.images : [];
       const inCart = getCartIds().includes(it.id);
       const mine = isMineItem(it);
-      const rawContact = String(it.contact || "").trim();
-      const contactDigits = rawContact.replace(/\D/g, "");
-      const zaloHref = /^https:\/\/(chat\.)?zalo\.me\/[\w.\/?=&%-]*$/i.test(rawContact) ? rawContact : (contactDigits ? `https://zalo.me/${contactDigits}` : "");
+      const zaloHref = getSellerContactUrl(it);
 
       const body = document.getElementById("detail-body");
       body.innerHTML = `
@@ -1437,7 +1523,7 @@
             </div>
             ${imgs.length ? `
               <div class="img-track no-scrollbar border-theme flex overflow-x-auto rounded-2xl border">
-                ${imgs.map((src, i) => `<div class="img-slide"><img src="${esc(src)}" alt="Ảnh ${i + 1}" data-lb="${i}" class="h-64 w-full cursor-zoom-in object-contain" /></div>`).join("")}
+                ${imgs.map((src, i) => `<div class="img-slide"><img src="${esc(safeImageUrl(src))}" alt="Ảnh ${i + 1}" data-lb="${i}" loading="lazy" decoding="async" class="h-64 w-full cursor-zoom-in object-contain" /></div>`).join("")}
               </div>
             ` : `
               <div class="badge-chip flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border)] py-7 text-center text-xs">
@@ -1465,20 +1551,18 @@
           </div>
         </div>
 
-        <div class="border-theme grid shrink-0 grid-cols-1 gap-2 border-t px-5 py-3.5 sm:grid-cols-2 sm:px-6">
+        <div class="border-theme grid shrink-0 grid-cols-1 gap-2 border-t px-5 py-3.5 sm:grid-cols-3 sm:px-6">
           ${it.status === "sold"
             ? `<button type="button" disabled class="badge-chip rounded-2xl py-3 text-xs font-bold opacity-60">Đã bán</button>`
             : `<button type="button" id="detail-cart-btn" class="rounded-2xl py-3 text-xs font-bold ${inCart ? "badge-chip" : "btn-primary"}">${inCart ? "✓ Đã có trong giỏ" : "+ Thêm vào giỏ"}</button>`}
-          ${zaloHref
-            ? `<a href="${esc(zaloHref)}" target="_blank" rel="noopener noreferrer" class="btn-ghost rounded-2xl py-3 text-center text-xs font-bold">Nhắn Zalo</a>`
-            : `<button type="button" id="detail-login-btn" class="btn-ghost rounded-2xl py-3 text-xs font-bold">Đăng nhập để xem liên hệ</button>`}
+          ${state.authUser && zaloHref ? `<a href="${esc(zaloHref)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="btn-ghost rounded-2xl py-3 text-center text-xs font-bold">Nhắn Zalo</a>` : `<button type="button" id="detail-login-contact" class="btn-secondary rounded-2xl py-3 text-xs font-bold">${state.authUser ? "Chưa có thông tin liên hệ" : "Đăng nhập để xem liên hệ"}</button>`}
         </div>
       `;
 
       body.querySelectorAll("[data-close='detail']").forEach((b) => b.addEventListener("click", closeDetail));
       body.querySelectorAll("[data-lb]").forEach((img) => img.addEventListener("click", () => openLightbox(imgs, Number(img.dataset.lb))));
-      body.querySelector("#detail-login-btn")?.addEventListener("click", () => { closeDetail(); setTimeout(() => openAuth("login"), 120); });
       body.querySelector("#detail-cart-btn")?.addEventListener("click", () => { addToCart(it.id); openDetail(it.id); });
+      body.querySelector("#detail-login-contact")?.addEventListener("click", () => { closeDetail(); openAuth("login"); });
       body.querySelector("#detail-edit-btn")?.addEventListener("click", () => { closeDetail(); openEditPostModal(it.id); });
       body.querySelector("#detail-discount-btn")?.addEventListener("click", () => { closeDetail(); openDiscountModal(it.id); });
       body.querySelector("#toggle-sold-btn")?.addEventListener("click", async () => {
@@ -1497,19 +1581,12 @@
       const myItems = state.items.filter((i) => isMineItem(i));
       const selling = myItems.filter((i) => i.status !== "sold").length;
       const sold = myItems.filter((i) => i.status === "sold").length;
-      const orders = getOrders();
       const box = document.getElementById("profile-content");
       if (!u) {
         box.innerHTML = `
-          <div><p class="text-main text-base font-bold">Chế độ khách</p><p class="text-muted text-xs">Đăng nhập để lưu hồ sơ &amp; giỏ hàng riêng.</p></div>
-          <div class="mt-5 grid grid-cols-2 gap-3">
-            <div class="badge-chip rounded-2xl p-3 text-center"><p class="text-brand text-xl font-extrabold">${selling}</p><p class="text-muted text-[11px]">Tin đang bán</p></div>
-            <div class="badge-chip rounded-2xl p-3 text-center"><p class="text-main text-xl font-extrabold">${orders.length}</p><p class="text-muted text-[11px]">Đơn đã chốt</p></div>
-          </div>
-          <div class="mt-6 space-y-2.5">
+          <div><p class="text-main text-base font-bold">Bạn chưa đăng nhập</p><p class="text-muted text-xs">Đăng nhập để đăng tin và quản lý tài liệu đã đăng.</p></div>
+          <div class="mt-5 space-y-2.5">
             <button type="button" data-open-auth class="btn-secondary w-full rounded-2xl px-4 py-3 text-sm font-bold">Đăng nhập / Tạo tài khoản</button>
-            <button type="button" data-prof-mine class="btn-ghost w-full rounded-2xl px-4 py-3 text-sm font-bold">Quản lý tin của tôi</button>
-            <button type="button" data-prof-post class="btn-primary w-full rounded-2xl px-4 py-3 text-sm font-bold">+ Đăng bán sách mới</button>
           </div>`;
       } else {
         box.innerHTML = `
@@ -1518,10 +1595,9 @@
             <p class="text-brand truncate text-xs font-medium">${esc(u.contact)}</p>
             <p class="text-muted truncate text-[11px]">${esc(u.school || "DUE")}</p>
           </div>
-          <div class="mt-5 grid grid-cols-3 gap-2">
+          <div class="mt-5 grid grid-cols-2 gap-2">
             <div class="badge-chip rounded-2xl p-3 text-center"><p class="text-brand text-lg font-extrabold">${selling}</p><p class="text-muted text-[11px]">Đang bán</p></div>
             <div class="badge-chip rounded-2xl p-3 text-center"><p class="text-main text-lg font-extrabold">${sold}</p><p class="text-muted text-[11px]">Đã bán</p></div>
-            <div class="badge-chip rounded-2xl p-3 text-center"><p class="text-sale text-lg font-extrabold">${orders.length}</p><p class="text-muted text-[11px]">Đơn chốt</p></div>
           </div>
           <div class="mt-5 space-y-2">
             <button type="button" data-prof-mine class="btn-ghost w-full rounded-2xl px-4 py-3 text-left text-sm font-bold">Quản lý tin của tôi</button>
@@ -1533,8 +1609,7 @@
       box.querySelector("[data-prof-mine]")?.addEventListener("click", () => { state.mineOnly = true; closeProfile(); renderList(); });
       box.querySelector("[data-prof-post]")?.addEventListener("click", () => { closeProfile(); setTimeout(openPost, 120); });
       box.querySelector("[data-logout]")?.addEventListener("click", async () => {
-        if (sb) { await sb.auth.signOut(); }
-        state.authUser = null;
+        if (REMOTE) { await sb.auth.signOut(); state.authUser = null; }
         toast("Đã đăng xuất"); renderList(); renderProfileDrawer();
       });
     }
@@ -1543,7 +1618,6 @@
       const isLogin = mode === "login";
       document.getElementById("tab-login").className = isLogin ? "surface-card rounded-xl py-2 text-sm font-bold" : "text-muted rounded-xl py-2 text-sm font-bold";
       document.getElementById("tab-register").className = !isLogin ? "surface-card rounded-xl py-2 text-sm font-bold" : "text-muted rounded-xl py-2 text-sm font-bold";
-      document.getElementById("recovery-form").classList.add("hidden");
       document.getElementById("login-form").classList.toggle("hidden", !isLogin);
       document.getElementById("register-form").classList.toggle("hidden", isLogin);
       document.getElementById("login-error").classList.add("hidden");
@@ -1563,7 +1637,7 @@
     function closePost() { closeOverlay(postModal); }
     function openLightbox(images, index) { state.lightbox = { images, index }; updateLightbox(); openOverlay(lightboxEl); }
     function closeLightbox() { closeOverlay(lightboxEl); }
-    function updateLightbox() { const { images, index } = state.lightbox; document.getElementById("lightbox-img").src = images[index] || ""; document.getElementById("lightbox-counter").textContent = `${index + 1} / ${images.length}`; }
+    function updateLightbox() { const { images, index } = state.lightbox; document.getElementById("lightbox-img").src = safeImageUrl(images[index]) || ""; document.getElementById("lightbox-counter").textContent = `${index + 1} / ${images.length}`; }
 
     function attachThousandsFormat(el) {
       el.addEventListener("input", () => {
@@ -1603,19 +1677,11 @@
       const books = getCartIds().map((id) => state.items.find((x) => x.id === id)).filter((b) => b && b.status !== "sold");
       if (!books.length) { toast("Giỏ hàng chưa có sách còn bán."); return; }
       const total = books.reduce((s, b) => s + getPricing(b).effective, 0);
-      const lines = books.map((b, i) => `${i + 1}. ${b.title} (${b.program}) - ${fmtPrice(getPricing(b).effective)} ${b.contact ? `[Zalo: ${b.contact}]` : ""}`);
+      const lines = books.map((b, i) => `${i + 1}. ${b.title} (${b.program}) - ${fmtPrice(getPricing(b).effective)}${b.contact ? ` [Zalo: ${b.contact}]` : ""}`);
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(`Danh sách ReBook (${books.length} cuốn, tổng ${fmtPrice(total)}):\n` + lines.join("\n")).catch(() => {});
       toast("Đã copy danh sách giỏ hàng gửi Zalo!");
     });
-    document.getElementById("cart-checkout").addEventListener("click", () => {
-      const books = getCartIds().map((id) => state.items.find((x) => x.id === id)).filter((b) => b && b.status !== "sold");
-      if (!books.length) { toast("Không có sản phẩm hợp lệ để chốt đơn."); return; }
-      const total = books.reduce((s, b) => s + getPricing(b).effective, 0);
-      const key = bucketKey(); const orders = getOrders();
-      orders.unshift({ id: "ord_" + Date.now(), createdAt: Date.now(), total, items: books.map((b) => b.title) });
-      state.ordersByKey[key] = orders; saveJson(ORDERS_KEY, state.ordersByKey);
-      setCartIds([]); setCartOpen(false); toast(`Đã chốt đơn demo (${books.length} cuốn · ${fmtPrice(total)})`); renderList();
-    });
+
 
     document.querySelectorAll("[data-select-all]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1648,21 +1714,46 @@
     document.getElementById("close-profile").addEventListener("click", closeProfile);
     document.getElementById("tab-login").addEventListener("click", () => openAuth("login"));
     document.getElementById("tab-register").addEventListener("click", () => openAuth("register"));
+    document.getElementById("forgot-password").addEventListener("click", async () => {
+      const email = String(document.querySelector('#login-form [name="identifier"]').value || "").trim().toLowerCase();
+      const errorEl = document.getElementById("login-error");
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errorEl.textContent = "Nhập email hợp lệ trước khi yêu cầu đặt lại mật khẩu.";
+        errorEl.classList.remove("hidden"); return;
+      }
+      if (!REMOTE) { errorEl.textContent = "Chức năng đặt lại mật khẩu cần kết nối Supabase."; errorEl.classList.remove("hidden"); return; }
+      const btn = document.getElementById("forgot-password"); btn.disabled = true;
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+      btn.disabled = false;
+      if (error) { errorEl.textContent = authErrorVi(error); errorEl.classList.remove("hidden"); return; }
+      toast("Nếu email tồn tại, ReBook đã gửi hướng dẫn đặt lại mật khẩu.");
+    });
+
+    document.getElementById("reset-password-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const password = String(new FormData(e.target).get("password") || "");
+      const errorEl = document.getElementById("reset-password-error");
+      if (password.length < 8) { errorEl.textContent = "Mật khẩu cần tối thiểu 8 ký tự."; errorEl.classList.remove("hidden"); return; }
+      const btn = e.target.querySelector('button[type="submit"]'); btn.disabled = true;
+      const { error } = await sb.auth.updateUser({ password });
+      btn.disabled = false;
+      if (error) { errorEl.textContent = authErrorVi(error); errorEl.classList.remove("hidden"); return; }
+      e.target.reset(); closeOverlay(resetPasswordModal); toast("Đã cập nhật mật khẩu. Bạn có thể tiếp tục sử dụng ReBook.");
+    });
 
     document.getElementById("login-form").addEventListener("submit", async (e) => {
       e.preventDefault(); const fd = new FormData(e.target);
-      const idVal = String(fd.get("identifier") || "").trim().toLowerCase(); const pw = String(fd.get("password") || "");
+      const email = String(fd.get("identifier") || "").trim().toLowerCase();
+      const password = String(fd.get("password") || "");
       const err = document.getElementById("login-error");
       err.classList.add("hidden");
-      if (!sb) { err.textContent = OFFLINE_MSG; err.classList.remove("hidden"); return; }
-      {
-        const btn = e.target.querySelector('button[type="submit"]'); btn.disabled = true;
-        const { data, error } = await sb.auth.signInWithPassword({ email: idVal, password: pw });
-        btn.disabled = false;
-        if (error) { err.textContent = authErrorVi(error); err.classList.remove("hidden"); return; }
-        setAuthUser(data.user); e.target.reset(); closeAuth(); toast(`Chào mừng ${state.authUser.name}!`); renderList();
-        return;
-      }
+      if (!REMOTE) { err.textContent = "Máy chủ đăng nhập hiện chưa khả dụng."; err.classList.remove("hidden"); return; }
+      const btn = e.target.querySelector('button[type="submit"]'); btn.disabled = true;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      btn.disabled = false;
+      if (error) { err.textContent = authErrorVi(error); err.classList.remove("hidden"); return; }
+      setAuthUser(data.user); e.target.reset(); closeAuth(); toast(`Chào mừng ${state.authUser.name}!`);
+      await fetchItemsRemote();
     });
 
     document.getElementById("register-form").addEventListener("submit", async (e) => {
@@ -1674,46 +1765,18 @@
       const err = document.getElementById("register-error");
       err.classList.add("hidden");
       if (!name || !email || !contact || password.length < 8) { err.textContent = "Điền đủ thông tin và mật khẩu tối thiểu 8 ký tự."; err.classList.remove("hidden"); return; }
-
-      if (!sb) { err.textContent = OFFLINE_MSG; err.classList.remove("hidden"); return; }
-      {
-        const btn = form.querySelector('button[type="submit"]'); btn.disabled = true;
-        const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name, school, contact } } });
-        btn.disabled = false;
-        if (error) { err.textContent = authErrorVi(error); err.classList.remove("hidden"); return; }
-        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-          err.textContent = "Email này đã được đăng ký."; err.classList.remove("hidden"); return;
-        }
-        form.reset();
-        if (!data.session) { openAuth("login"); toast("Đã gửi email xác nhận. Bấm link trong email rồi đăng nhập nhé."); return; }
-        setAuthUser(data.user); closeAuth(); toast(`Tạo tài khoản thành công — ${name}`); renderList();
-        return;
+      if (!getSellerContactUrl({ contact })) { err.textContent = "Nhập số điện thoại hợp lệ hoặc đường dẫn Zalo (https://zalo.me/...)."; err.classList.remove("hidden"); return; }
+      if (!REMOTE) { err.textContent = "Máy chủ đăng ký hiện chưa khả dụng."; err.classList.remove("hidden"); return; }
+      const btn = form.querySelector('button[type="submit"]'); btn.disabled = true;
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name, school, contact } } });
+      btn.disabled = false;
+      if (error) { err.textContent = authErrorVi(error); err.classList.remove("hidden"); return; }
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        err.textContent = "Email này đã được đăng ký."; err.classList.remove("hidden"); return;
       }
-    });
-
-    function showRecovery() {
-      openAuth("login");
-      document.getElementById("login-form").classList.add("hidden");
-      document.getElementById("register-form").classList.add("hidden");
-      document.getElementById("recovery-form").classList.remove("hidden");
-    }
-    document.getElementById("forgot-btn").addEventListener("click", async () => {
-      const err = document.getElementById("login-error"); err.classList.add("hidden");
-      const email = String(document.getElementById("login-form").identifier.value || "").trim().toLowerCase();
-      if (!sb) { err.textContent = OFFLINE_MSG; err.classList.remove("hidden"); return; }
-      if (!email) { err.textContent = "Nhập email vào ô trên rồi bấm \"Quên mật khẩu?\" lần nữa."; err.classList.remove("hidden"); return; }
-      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
-      if (error) { err.textContent = authErrorVi(error); err.classList.remove("hidden"); return; }
-      toast("Nếu email đã đăng ký, bạn sẽ nhận được link đặt lại mật khẩu.");
-    });
-    document.getElementById("recovery-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const err = document.getElementById("recovery-error"); err.classList.add("hidden");
-      const pw = String(new FormData(e.target).get("password") || "");
-      if (pw.length < 8) { err.textContent = "Mật khẩu tối thiểu 8 ký tự."; err.classList.remove("hidden"); return; }
-      const { error } = await sb.auth.updateUser({ password: pw });
-      if (error) { err.textContent = authErrorVi(error); err.classList.remove("hidden"); return; }
-      e.target.reset(); e.target.classList.add("hidden"); closeAuth(); toast("Đã đổi mật khẩu thành công.");
+      form.reset();
+      if (!data.session) { openAuth("login"); toast("Đã gửi email xác nhận. Bấm link trong email rồi đăng nhập nhé."); return; }
+      setAuthUser(data.user); closeAuth(); toast(`Tạo tài khoản thành công — ${name}`); await fetchItemsRemote();
     });
 
     document.getElementById("open-post").addEventListener("click", openPost);
@@ -1727,7 +1790,7 @@
       countLabel.textContent = `${state.draftImages.length}/${MAX_IMAGES} ảnh`;
       previewList.innerHTML = state.draftImages.map((src, i) => `
         <div class="border-theme relative h-16 w-16 overflow-hidden rounded-xl border">
-          <img src="${src}" class="h-full w-full object-cover" alt="" />
+          <img src="${esc(src)}" loading="lazy" decoding="async" class="h-full w-full object-cover" alt="Ảnh xem trước tài liệu" />
           <button type="button" data-rm="${i}" class="absolute right-0.5 top-0.5 grid h-5 w-5 place-items-center rounded-full bg-black/70 text-[10px] text-white">✕</button>
         </div>`).join("");
       previewList.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { state.draftImages.splice(Number(b.dataset.rm), 1); renderPreviews(); }));
@@ -1735,10 +1798,8 @@
     imgInput.addEventListener("change", async () => {
       const files = Array.from(imgInput.files || []).slice(0, MAX_IMAGES - state.draftImages.length);
       for (const file of files) {
-        if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type)) { toast("Chỉ nhận ảnh JPG, PNG, WebP hoặc HEIC."); continue; }
-        if (file.size > 15 * 1024 * 1024) { toast("Ảnh quá lớn (tối đa 15 MB), đã bỏ qua."); continue; }
         try { state.draftImages.push(await compressImage(file)); }
-        catch (_) { toast("Không đọc được một ảnh, đã bỏ qua."); }
+        catch (error) { toast(error?.message || "Ảnh không hợp lệ, đã bỏ qua."); }
       }
       imgInput.value = ""; renderPreviews();
     });
@@ -1753,6 +1814,9 @@
       err.classList.add("hidden");
 
       const u = currentUser();
+      const contactValue = String(fd.get("contact") || "").trim();
+      if (!getSellerContactUrl({ contact: contactValue })) { err.textContent = "Nhập số điện thoại hợp lệ hoặc đường dẫn Zalo (https://zalo.me/...)."; err.classList.remove("hidden"); return; }
+      if (!REMOTE) { err.textContent = "Máy chủ ReBook hiện chưa khả dụng. Tin chưa được đăng."; err.classList.remove("hidden"); return; }
       if (!u) {
         closePost(); toast("Bạn cần đăng nhập để đăng tin.");
         setTimeout(() => openAuth("login"), 200);
@@ -1761,7 +1825,7 @@
 
       const btn = form.querySelector('button[type="submit"]');
       const oldLabel = btn.textContent;
-      btn.disabled = true; btn.textContent = "Đang đăng...";
+      btn.disabled = true; if (REMOTE) btn.textContent = "Đang đăng...";
       try {
         const base = {
           title: String(fd.get("title")).trim(), course: String(fd.get("course")).trim(),
@@ -1769,20 +1833,24 @@
           year: Number(fd.get("year")), condition: fd.get("condition"), types,
           note: String(fd.get("note") || "").trim(), contact: String(fd.get("contact")).trim(),
         };
-        let item;
-        {
-          const imageUrls = await uploadImages(state.draftImages, u.id);
-          const { data, error } = await sb.from("listings").insert({
-            seller_id: u.id, seller_name: u.name,
-            title: base.title, course: base.course, school: base.school, program: base.program,
-            year: base.year, condition: base.condition, types: base.types,
-            price: base.price, sale_price: null, note: base.note, images: imageUrls,
-            contact: base.contact, status: "available",
-          }).select().single();
-          if (error) throw error;
-          item = rowToItem(data);
-          state.items.unshift(item);
+        const imageUrls = await uploadImages(state.draftImages, u.id);
+        const { data, error } = await sb.from("listings").insert({
+          seller_id: u.id, seller_name: u.name,
+          title: base.title, course: base.course, school: base.school, program: base.program,
+          year: base.year, condition: base.condition, types: base.types,
+          price: base.price, sale_price: null, note: base.note, images: imageUrls,
+          status: "available",
+        }).select(PUBLIC_LISTING_COLUMNS).single();
+        if (error) throw error;
+        const { error: contactError } = await sb.from("listing_contacts").insert({
+          listing_id: String(data.id), seller_id: u.id, contact: base.contact
+        });
+        if (contactError) {
+          await sb.from("listings").delete().eq("id", data.id);
+          throw contactError;
         }
+        const item = { ...rowToItem(data), contact: base.contact };
+        state.items.unshift(item);
         state.draftImages = []; renderPreviews(); form.reset(); closePost(); renderList(); toast("Đã đăng tin thành công");
       } catch (ex) {
         err.textContent = "Đăng tin thất bại: " + (ex?.message || ex); err.classList.remove("hidden");
@@ -1804,6 +1872,8 @@
       if (!types.length) { err.textContent = "Chọn ít nhất 1 loại tài liệu."; err.classList.remove("hidden"); return; }
       if (!priceNum || priceNum <= 0) { err.textContent = "Giá niêm yết không hợp lệ."; err.classList.remove("hidden"); return; }
       if (saleNum !== null && (saleNum <= 0 || saleNum >= priceNum)) { err.textContent = "Giá giảm phải nhỏ hơn giá niêm yết."; err.classList.remove("hidden"); return; }
+      const contactValue = String(fd.get("contact") || "").trim();
+      if (!getSellerContactUrl({ contact: contactValue })) { err.textContent = "Nhập số điện thoại hợp lệ hoặc đường dẫn Zalo (https://zalo.me/...)."; err.classList.remove("hidden"); return; }
       err.classList.add("hidden");
 
       it.title = String(fd.get("title") || "").trim();
@@ -1818,7 +1888,8 @@
       it.note = String(fd.get("note") || "").trim();
       it.contact = String(fd.get("contact") || "").trim();
 
-      await syncItem(it);
+      const saved = await syncItem(it);
+      if (!saved && REMOTE) return;
       closeEditPostModal();
       renderList();
       openDetail(it.id);
@@ -1852,12 +1923,14 @@
         it.salePrice = saleVal;
       }
       err.classList.add("hidden");
-      await syncItem(it); closeDiscountModal(); renderList(); toast("Đã cập nhật giá");
+      const saved = await syncItem(it); if (!saved && REMOTE) return;
+      closeDiscountModal(); renderList(); toast("Đã cập nhật giá");
     });
     document.getElementById("discount-clear-btn").addEventListener("click", async () => {
       const it = state.items.find((x) => x.id === state.editingDiscountId);
       if (!it) return;
-      it.salePrice = null; await syncItem(it); closeDiscountModal(); renderList(); toast("Đã hủy giảm giá");
+      it.salePrice = null; const saved = await syncItem(it); if (!saved && REMOTE) return;
+      closeDiscountModal(); renderList(); toast("Đã hủy giảm giá");
     });
 
     document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
@@ -1871,6 +1944,7 @@
         if (discountModal.classList.contains("is-open")) return closeDiscountModal();
         if (detailModal.classList.contains("is-open")) return closeDetail();
         if (postModal.classList.contains("is-open")) return closePost();
+        if (resetPasswordModal.classList.contains("is-open")) return closeOverlay(resetPasswordModal);
         if (authModal.classList.contains("is-open")) return closeAuth();
         if (profileDrawer.classList.contains("is-open")) return closeProfile();
         if (cartDrawer.classList.contains("is-open")) return setCartOpen(false);
