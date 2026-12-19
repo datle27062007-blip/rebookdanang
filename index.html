@@ -264,7 +264,7 @@
             <span class="sr-only">Tìm theo môn học hoặc loại tài liệu</span>
             <span class="surface-card flex items-center gap-2.5 rounded-2xl px-3.5 py-2 transition focus-within:ring-2 focus-within:ring-[#1F3A6B]/20">
               <svg class="text-muted h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-              <input id="search" type="search" autocomplete="off" placeholder="Tìm môn học, loại giáo trình hoặc chương trình..." class="text-main w-full bg-transparent text-sm outline-none" />
+              <input id="search" type="search" autocomplete="off" placeholder="Tìm môn học (có thể gõ tắt: KTTC, TCDN...)" class="text-main w-full bg-transparent text-sm outline-none" />
             </span>
           </label>
           <div id="search-suggestions" class="surface-card absolute left-0 right-11 top-full z-40 mt-1.5 hidden overflow-hidden rounded-2xl shadow-xl"></div>
@@ -313,6 +313,13 @@
       </div>
 
       <main id="list" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></main>
+
+      <!-- NÚT XEM THÊM (Phân trang) -->
+      <div id="load-more-wrap" class="mt-7 hidden justify-center">
+        <button id="load-more-btn" type="button" class="btn-secondary rounded-full px-7 py-2.5 text-sm font-bold shadow-sm transition hover:opacity-90">
+          Xem thêm tài liệu
+        </button>
+      </div>
     </div>
 
     <footer class="border-theme text-muted mt-10 border-t pt-6 text-center text-xs">
@@ -567,9 +574,12 @@
         <button type="button" data-close="post" class="btn-ghost rounded-full px-3 py-1.5 text-sm font-semibold" aria-label="Đóng">Đóng</button>
       </div>
       <div class="space-y-3.5">
-        <label class="text-main block text-sm font-semibold">Môn học
-          <input name="course" required maxlength="120" class="form-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm font-normal" placeholder="Ví dụ: Tài chính doanh nghiệp" />
-        </label>
+        <div class="relative">
+          <label class="text-main block text-sm font-semibold">Môn học <span class="text-muted text-xs font-normal">(có thể gõ tắt hoặc không dấu)</span>
+            <input id="post-course-input" name="course" required maxlength="120" autocomplete="off" class="form-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm font-normal" placeholder="Ví dụ: kttc, ke toan tai chinh, tcdn..." />
+          </label>
+          <div id="post-course-suggestions" class="surface-card absolute left-0 right-0 top-full z-40 mt-1 hidden max-h-56 overflow-y-auto rounded-2xl shadow-xl"></div>
+        </div>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label class="text-main block text-sm font-semibold">Trường
             <select name="school" required class="form-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm font-normal"></select>
@@ -644,9 +654,12 @@
         <button type="button" id="edit-post-close" class="btn-ghost rounded-full px-3 py-1.5 text-sm font-semibold">Đóng</button>
       </div>
       <div class="space-y-3.5">
-        <label class="text-main block text-sm font-semibold">Môn học
-          <input name="course" required maxlength="120" class="form-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm font-normal" />
-        </label>
+        <div class="relative">
+          <label class="text-main block text-sm font-semibold">Môn học <span class="text-muted text-xs font-normal">(có thể gõ tắt hoặc không dấu)</span>
+            <input id="edit-course-input" name="course" required maxlength="120" autocomplete="off" class="form-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm font-normal" />
+          </label>
+          <div id="edit-course-suggestions" class="surface-card absolute left-0 right-0 top-full z-40 mt-1 hidden max-h-56 overflow-y-auto rounded-2xl shadow-xl"></div>
+        </div>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label class="text-main block text-sm font-semibold">Trường
             <select name="school" required class="form-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm font-normal"></select>
@@ -735,6 +748,36 @@
     ];
     const PRICES = ["Dưới 50k", "50k – 100k", "Trên 100k"];
     const MAX_IMAGES = 5;
+    const PAGE_SIZE = 30;
+
+    // Từ điển tên môn học & từ viết tắt phổ biến (sẽ tự gộp thêm với các môn đang có trên Supabase)
+    const COURSE_CATALOG = [
+      { name: "Kế toán tài chính", aliases: ["kttc", "kttc1", "kttc2"] },
+      { name: "Nguyên lý kế toán", aliases: ["nlkt", "acc1002", "ke toan co ban"] },
+      { name: "Tài chính doanh nghiệp", aliases: ["tcdn", "corporate finance"] },
+      { name: "Thị trường và các định chế tài chính", aliases: ["tttc", "ttdctc", "financial markets"] },
+      { name: "Toán tài chính", aliases: ["toantc", "ttc", "mathematics of finance"] },
+      { name: "Thống kê kinh doanh và kinh tế", aliases: ["tkkd", "tkkdkt", "thong ke"] },
+      { name: "Kinh tế vi mô", aliases: ["ktvm", "vi mo", "micro"] },
+      { name: "Kinh tế vĩ mô", aliases: ["ktvmo", "vi mo", "macro"] },
+      { name: "Kinh tế lượng", aliases: ["ktl", "econometrics"] },
+      { name: "Nguyên lý marketing", aliases: ["nlmkt", "mkt", "marketing"] },
+      { name: "Quản trị học", aliases: ["qth", "management"] },
+      { name: "Quản trị tài chính", aliases: ["qttc"] },
+      { name: "Tài chính tiền tệ", aliases: ["tctt", "nhnn"] },
+      { name: "Ngân hàng thương mại", aliases: ["nhtm"] },
+      { name: "Thanh toán quốc tế", aliases: ["ttqt"] },
+      { name: "Thương mại điện tử", aliases: ["tmdt", "ecommerce"] },
+      { name: "Pháp luật đại cương", aliases: ["pldc"] },
+      { name: "Triết học Mác - Lênin", aliases: ["triet", "triet hoc", "thmln"] },
+      { name: "Kinh tế chính trị Mác - Lênin", aliases: ["ktct", "ktctmln"] },
+      { name: "Chủ nghĩa xã hội khoa học", aliases: ["cnxhkh", "cnxh"] },
+      { name: "Tư tưởng Hồ Chí Minh", aliases: ["tthcm", "tt hcm"] },
+      { name: "Lịch sử Đảng Cộng sản Việt Nam", aliases: ["lsd", "ls dcsvn"] },
+      { name: "Toán cao cấp", aliases: ["tcc", "math"] },
+      { name: "Xác suất thống kê", aliases: ["xstk"] },
+      { name: "Tin học ứng dụng", aliases: ["thud"] },
+    ];
 
     const THEME_KEY = "rebook.theme.v2";
     const CART_KEY = "rebook.cart.v2";
@@ -750,6 +793,99 @@
 
     const SUN_SVG = `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
     const MOON_SVG = `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+    const CAM_SVG = `<svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+
+    const foldText = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
+    const makeAcronym = (s) => foldText(s).split(/[^a-z0-9]+/).filter(Boolean).map((w) => w[0]).join("");
+
+    function getCoursePool() {
+      const map = new Map();
+      const upsert = (name, aliases = [], count = 0) => {
+        const clean = String(name || "").trim();
+        if (!clean) return;
+        const key = foldText(clean);
+        if (!map.has(key)) {
+          map.set(key, { name: clean, aliases: new Set(aliases.map(foldText)), count });
+        } else {
+          const entry = map.get(key);
+          aliases.forEach((a) => entry.aliases.add(foldText(a)));
+          entry.count += count;
+        }
+      };
+      COURSE_CATALOG.forEach((c) => upsert(c.name, c.aliases || [], 0));
+      state.items.forEach((it) => upsert(getCourseName(it), [], 1));
+      return Array.from(map.values()).map((entry) => ({
+        name: entry.name,
+        folded: foldText(entry.name),
+        acronym: makeAcronym(entry.name),
+        aliases: Array.from(entry.aliases),
+        count: entry.count,
+      }));
+    }
+
+    function matchCourses(rawQuery, max = 6) {
+      const q = foldText(rawQuery);
+      const qNoSpace = q.replace(/\s+/g, "");
+      const qTokens = q.split(/\s+/).filter(Boolean);
+      const pool = getCoursePool();
+
+      if (!q) {
+        return pool.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "vi")).slice(0, max);
+      }
+
+      const scored = [];
+      for (const c of pool) {
+        let score = 0;
+        if (c.folded === q || c.aliases.includes(q) || c.aliases.includes(qNoSpace)) score += 200;
+        else if (c.acronym === qNoSpace) score += 160;
+        else if (c.acronym.startsWith(qNoSpace) && qNoSpace.length >= 2) score += 120;
+        else if (c.aliases.some((a) => a.startsWith(qNoSpace))) score += 110;
+        else if (c.folded.startsWith(q)) score += 100;
+        else if (c.folded.includes(q)) score += 70;
+        else if (c.aliases.some((a) => a.includes(qNoSpace))) score += 60;
+
+        const tokenHits = qTokens.filter((t) => c.folded.includes(t) || c.acronym.includes(t) || c.aliases.some((a) => a.includes(t))).length;
+        if (tokenHits > 0) score += tokenHits * 25;
+        if (tokenHits === qTokens.length && qTokens.length > 1) score += 40;
+
+        if (score > 0) {
+          scored.push({ ...c, score: score + Math.min(c.count, 10) });
+        }
+      }
+      return scored.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "vi")).slice(0, max);
+    }
+
+    function attachCourseAutocomplete(inputEl, dropdownEl) {
+      if (!inputEl || !dropdownEl) return;
+      const render = () => {
+        const list = matchCourses(inputEl.value, 6);
+        if (!list.length) {
+          dropdownEl.classList.add("hidden");
+          dropdownEl.innerHTML = "";
+          return;
+        }
+        dropdownEl.innerHTML = list.map((c) => `
+          <button type="button" data-pick-course="${esc(c.name)}" class="border-theme flex w-full items-center justify-between gap-2 border-b px-3.5 py-2.5 text-left last:border-b-0 hover:opacity-80">
+            <div class="min-w-0">
+              <p class="text-main truncate text-xs font-bold">${esc(c.name)}</p>
+              <p class="text-muted text-[10px] font-medium uppercase">${esc(c.acronym)}${c.aliases.length ? ` · ${esc(c.aliases.slice(0, 2).join(", "))}` : ""}</p>
+            </div>
+            ${c.count > 0 ? `<span class="badge-chip shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold">${c.count} tin</span>` : ""}
+          </button>
+        `).join("");
+        dropdownEl.classList.remove("hidden");
+        dropdownEl.querySelectorAll("[data-pick-course]").forEach((btn) => {
+          btn.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            inputEl.value = btn.dataset.pickCourse;
+            dropdownEl.classList.add("hidden");
+          });
+        });
+      };
+      inputEl.addEventListener("input", render);
+      inputEl.addEventListener("focus", render);
+      inputEl.addEventListener("blur", () => setTimeout(() => dropdownEl.classList.add("hidden"), 140));
+    }
 
     function progClass(program) {
       if (program === "Bán phần") return "prog-partial";
@@ -822,9 +958,12 @@
     }
 
     const state = {
-      items: loadItems(),
+      items: [],
       authUser: null,
       loading: REMOTE,
+      loadingMore: false,
+      hasMore: false,
+      nextOffset: 0,
       lastFetch: 0,
       cartsByKey: loadJson(CART_KEY, {}),
       editingDiscountId: "",
@@ -944,9 +1083,7 @@
       }
     }
 
-    function loadItems() { return []; }
-
-    // ===== LỚP DỮ LIỆU (Supabase) =====
+    // ===== LỚP DỮ LIỆU (Supabase + Phân trang) =====
     function rowToItem(r) {
       return {
         id: r.id, title: r.title, course: r.course, school: r.school, program: r.program,
@@ -960,23 +1097,72 @@
 
     const PUBLIC_LISTING_COLUMNS = "id,title,course,school,program,year,condition,types,price,sale_price,note,images,status,seller_name,seller_id,created_at";
 
-    async function fetchItemsRemote() {
-      state.loading = true;
-      const { data, error } = await sb.from("listings").select(PUBLIC_LISTING_COLUMNS).order("created_at", { ascending: false }).limit(100);
-      if (error) {
-        state.loading = false; state.lastFetch = Date.now();
-        toast("Không tải được tin đăng: " + error.message); renderList(); return;
+    async function fetchItemsRemote({ append = false } = {}) {
+      if (append) {
+        if (state.loadingMore || !state.hasMore) return;
+        state.loadingMore = true;
+        updateLoadMoreBtn();
+      } else {
+        state.loading = true;
+        state.nextOffset = 0;
+        state.hasMore = false;
       }
+
+      const from = append ? state.nextOffset : 0;
+      const to = from + PAGE_SIZE - 1;
+
+      const { data, error } = await sb
+        .from("listings")
+        .select(PUBLIC_LISTING_COLUMNS)
+        .order("created_at", { ascending: false })
+        .range(from, to);
+
+      if (error) {
+        state.loading = false;
+        state.loadingMore = false;
+        state.lastFetch = Date.now();
+        toast("Không tải được tin đăng: " + error.message);
+        renderList();
+        return;
+      }
+
+      const rows = data || [];
       const contactMap = new Map();
-      if (state.authUser) {
-        const { data: contacts, error: contactError } = await sb.from("listing_contacts").select("listing_id,contact");
+      if (state.authUser && rows.length) {
+        const ids = rows.map((r) => String(r.id));
+        const { data: contacts, error: contactError } = await sb
+          .from("listing_contacts")
+          .select("listing_id,contact")
+          .in("listing_id", ids);
         if (contactError) console.error("Không tải được thông tin liên hệ:", contactError.message);
         else (contacts || []).forEach((row) => contactMap.set(String(row.listing_id), row.contact || ""));
       }
-      state.items = (data || []).map((row) => ({ ...rowToItem(row), contact: contactMap.get(String(row.id)) || "" }));
+
+      const mapped = rows.map((row) => ({ ...rowToItem(row), contact: contactMap.get(String(row.id)) || "" }));
+
+      if (append) {
+        const existing = new Set(state.items.map((x) => String(x.id)));
+        mapped.forEach((it) => { if (!existing.has(String(it.id))) state.items.push(it); });
+      } else {
+        state.items = mapped;
+      }
+
+      state.nextOffset = from + rows.length;
+      state.hasMore = rows.length === PAGE_SIZE;
       state.loading = false;
+      state.loadingMore = false;
       state.lastFetch = Date.now();
       renderList();
+    }
+
+    function updateLoadMoreBtn() {
+      const wrap = document.getElementById("load-more-wrap");
+      const btn = document.getElementById("load-more-btn");
+      if (!wrap || !btn) return;
+      wrap.classList.toggle("hidden", !state.hasMore);
+      wrap.classList.toggle("flex", state.hasMore);
+      btn.disabled = state.loadingMore;
+      btn.textContent = state.loadingMore ? "Đang tải thêm..." : "Xem thêm tài liệu";
     }
 
     async function syncItem(it) {
@@ -1026,8 +1212,7 @@
         sb.storage.from(BUCKET).remove(storagePaths).catch(() => {});
       }
       state.items = state.items.filter((x) => x.id !== id);
-      const nextCart = getCartIds().filter((x) => x !== id);
-      setCartIds(nextCart);
+      setCartIds(getCartIds().filter((x) => x !== id));
       closeDetail();
       renderList();
       toast("Đã xóa tin đăng");
@@ -1106,7 +1291,6 @@
       if (!REMOTE) {
         const note = document.getElementById("auth-note");
         if (note) note.textContent = "ReBook chưa kết nối được máy chủ. Vui lòng thử tải lại sau.";
-        console.error("ReBook: Supabase chưa sẵn sàng. Lưu dữ liệu ngoại tuyến đã bị vô hiệu hóa.");
         toast("Không thể kết nối máy chủ ReBook. Vui lòng thử lại sau.");
         renderList();
         return;
@@ -1133,7 +1317,6 @@
         return (url.origin === supabaseOrigin || url.origin === window.location.origin) ? url.href : "";
       } catch (_) { return ""; }
     }
-    const foldText = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
 
     function timeAgo(ts) {
       const m = Math.max(1, Math.floor((Date.now() - ts) / 60000));
@@ -1153,46 +1336,26 @@
       setTimeout(() => el.remove(), 2600);
     }
 
-    function getSearchSuggestions(rawQuery) {
-      const q = foldText(rawQuery);
-      if (!q) return [];
-      const qTokens = q.split(/\s+/).filter(Boolean);
-      const candidates = [];
-      const seen = new Set();
-
-      for (const it of state.items) {
-        const courseName = getCourseName(it);
-        const parts = [
-          { label: courseName, sub: `${getTypesLabel(it)} · ${it.program || "Tiêu chuẩn"}`, value: courseName.split("·")[0].trim() },
-        ];
-        for (const c of parts) {
-          const key = foldText(c.label);
-          if (!key || seen.has(key)) continue;
-          let score = 0;
-          if (key.startsWith(q)) score += 100;
-          else if (key.includes(q)) score += 60;
-          const matchedTokens = qTokens.filter((t) => key.includes(t)).length;
-          score += matchedTokens * 20;
-          if (score > 0) {
-            seen.add(key);
-            candidates.push({ ...c, score });
-          }
-        }
-      }
-      return candidates.sort((a, b) => b.score - a.score).slice(0, 3);
-    }
-
     function renderSearchSuggestions() {
-      const items = getSearchSuggestions(searchInput.value);
-      if (!items.length) {
+      const q = searchInput.value.trim();
+      if (!q) {
         searchSuggestionsEl.classList.add("hidden");
         searchSuggestionsEl.innerHTML = "";
         return;
       }
-      searchSuggestionsEl.innerHTML = items.map((s) => `
-        <button type="button" data-suggest="${esc(s.value)}" class="border-theme flex w-full flex-col gap-0.5 border-b px-3.5 py-2 text-left last:border-b-0 hover:opacity-80">
-          <span class="text-main truncate text-xs font-bold">${esc(s.label)}</span>
-          <span class="text-muted truncate text-[10px]">${esc(s.sub)}</span>
+      const list = matchCourses(q, 5);
+      if (!list.length) {
+        searchSuggestionsEl.classList.add("hidden");
+        searchSuggestionsEl.innerHTML = "";
+        return;
+      }
+      searchSuggestionsEl.innerHTML = list.map((c) => `
+        <button type="button" data-suggest="${esc(c.name)}" class="border-theme flex w-full items-center justify-between gap-2 border-b px-3.5 py-2 text-left last:border-b-0 hover:opacity-80">
+          <div class="min-w-0">
+            <span class="text-main block truncate text-xs font-bold">${esc(c.name)}</span>
+            <span class="text-muted block truncate text-[10px] uppercase">${esc(c.acronym)}</span>
+          </div>
+          ${c.count > 0 ? `<span class="badge-chip shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold">${c.count} tin</span>` : ""}
         </button>
       `).join("");
       searchSuggestionsEl.classList.remove("hidden");
@@ -1301,6 +1464,20 @@
       return false;
     }
 
+    function matchSearchQuery(it, rawQ) {
+      const q = foldText(rawQ);
+      if (!q) return true;
+      const qNoSpace = q.replace(/\s+/g, "");
+      const courseName = getCourseName(it);
+      const haystack = foldText(`${courseName} ${it.title} ${(it.types || []).join(" ")} ${it.school} ${it.program}`);
+      const acr = makeAcronym(courseName);
+      if (haystack.includes(q) || acr.includes(qNoSpace)) return true;
+
+      const entry = COURSE_CATALOG.find((c) => foldText(c.name) === foldText(courseName));
+      if (entry && entry.aliases.some((a) => foldText(a).includes(qNoSpace))) return true;
+      return false;
+    }
+
     function renderAccountHeader() {
       const u = currentUser();
       document.getElementById("header-account-label").textContent = u ? `Hồ sơ · ${u.name.split(" ").slice(-1)[0]}` : "Hồ sơ";
@@ -1327,14 +1504,14 @@
           const { effective, hasSale, discountPct } = getPricing(it);
           const courseName = getCourseName(it);
           return `
-            <div class="surface-card ${pCls} flex items-center gap-3 rounded-2xl p-2.5">
+            <div class="surface-card ${pCls} flex items-center gap-3 rounded-2xl p-2.5 ${it.status === "sold" ? "opacity-60" : ""}">
               <button type="button" data-cart-open="${esc(it.id)}" class="flex min-w-0 flex-1 items-center gap-3 text-left">
                 <div class="card-top-bar grid h-12 w-12 shrink-0 place-items-center rounded-xl text-[10px] font-extrabold">
                   <span>${esc(courseName.split("·")[0].trim().slice(0, 6))}</span>
                 </div>
                 <div class="min-w-0 flex-1">
                   <p class="text-main truncate text-sm font-bold">${esc(courseName)}</p>
-                  <p class="text-muted truncate text-[11px]">${esc(getTypesLabel(it))} · ${esc(it.condition || "Còn tốt")}</p>
+                  <p class="text-muted truncate text-[11px]">${it.status === "sold" ? "Đã bán · " : ""}${esc(getTypesLabel(it))} · ${esc(it.condition || "Còn tốt")}</p>
                   <div class="flex items-center gap-1.5">
                     <span class="text-brand text-sm font-extrabold">${fmtPrice(effective)}</span>
                     ${hasSale ? `<span class="text-sale text-[10px] font-extrabold">-${discountPct}%</span>` : ""}
@@ -1400,7 +1577,6 @@
       renderAccountHeader();
       renderCartUI();
       const f = state.filters;
-      const q = foldText(f.q);
       let list = state.items.filter((it) => {
         if (state.mineOnly && !isMineItem(it)) return false;
         if (!state.mineOnly && f.onlyAvailable && it.status === "sold") return false;
@@ -1410,14 +1586,15 @@
         if (!matchYearBucket(it.year, f.years)) return false;
         if (!matchConditionBucket(it.condition, f.conditions)) return false;
         if (!matchPriceBucket(it, f.prices)) return false;
-        if (q && !foldText(`${it.course} ${it.title} ${(it.types || []).join(" ")} ${it.school} ${it.program}`).includes(q)) return false;
+        if (!matchSearchQuery(it, f.q)) return false;
         return true;
       });
       list.sort((a, b) => f.sort === "price" ? getPricing(a).effective - getPricing(b).effective : b.createdAt - a.createdAt);
 
       document.getElementById("list-title").textContent = state.mineOnly ? "Tin của tôi" : "Tài liệu đang pass";
-      document.getElementById("result-count").textContent = `${list.length} tin hiển thị`;
+      document.getElementById("result-count").textContent = `${list.length} tin hiển thị${state.hasMore ? " (kéo xuống để xem thêm)" : ""}`;
       document.getElementById("toggle-mine").textContent = state.mineOnly ? "Về trang chủ" : "Tin của tôi";
+      updateLoadMoreBtn();
 
       const main = document.getElementById("list");
       if (!list.length) {
@@ -1430,6 +1607,7 @@
         const pCls = progClass(it.program);
         const courseName = getCourseName(it);
         const typesLabel = getTypesLabel(it);
+        const imgCount = Array.isArray(it.images) ? it.images.length : 0;
         const sold = it.status === "sold";
         const mine = isMineItem(it);
         const inCart = cartIds.includes(it.id);
@@ -1448,6 +1626,7 @@
                 <div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
                   <span class="badge-chip rounded-full px-2.5 py-0.5">${esc(it.program || "Tiêu chuẩn")}</span>
                   <span class="badge-chip rounded-full px-2.5 py-0.5">${esc(it.condition || "Còn tốt")}</span>
+                  ${imgCount > 0 ? `<span class="badge-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5" title="${imgCount} ảnh">${CAM_SVG}${imgCount}</span>` : ""}
                 </div>
 
                 <div class="mt-auto pt-3">
@@ -1720,6 +1899,10 @@
     attachThousandsFormat(document.getElementById("discount-base-input"));
     attachThousandsFormat(document.getElementById("discount-input"));
 
+    attachCourseAutocomplete(document.getElementById("post-course-input"), document.getElementById("post-course-suggestions"));
+    attachCourseAutocomplete(document.getElementById("edit-course-input"), document.getElementById("edit-course-suggestions"));
+
+    document.getElementById("load-more-btn").addEventListener("click", () => fetchItemsRemote({ append: true }));
     document.getElementById("toggle-theme")?.addEventListener("click", toggleTheme);
     document.getElementById("toggle-theme-mobile-top")?.addEventListener("click", toggleTheme);
     document.getElementById("brand-home").addEventListener("click", () => { state.mineOnly = false; state.filters.q = ""; searchInput.value = ""; searchSuggestionsEl.classList.add("hidden"); renderList(); });
@@ -1893,7 +2076,7 @@
 
       const btn = form.querySelector('button[type="submit"]');
       const oldLabel = btn.textContent;
-      btn.disabled = true; if (REMOTE) btn.textContent = "Đang đăng...";
+      btn.disabled = true; btn.textContent = "Đang đăng...";
       try {
         const courseVal = String(fd.get("course")).trim();
         const base = {
@@ -1920,6 +2103,7 @@
         }
         const item = { ...rowToItem(data), contact: base.contact };
         state.items.unshift(item);
+        state.nextOffset += 1;
         state.draftImages = []; renderPreviews(); form.reset(); closePost(); renderList(); toast("Đã đăng tin thành công");
       } catch (ex) {
         err.textContent = "Đăng tin thất bại: " + (ex?.message || ex); err.classList.remove("hidden");
