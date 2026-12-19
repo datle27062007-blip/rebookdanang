@@ -96,6 +96,14 @@
       border: 1px solid var(--brand);
       color: var(--brand);
     }
+    .btn-danger {
+      background-color: transparent;
+      border: 1px solid var(--sale);
+      color: var(--sale);
+    }
+    .btn-danger:hover {
+      background-color: color-mix(in srgb, var(--sale) 12%, transparent);
+    }
     .btn-ghost {
       background-color: var(--badge-bg);
       color: var(--badge-text);
@@ -159,7 +167,6 @@
       opacity: 1;
       transform: scale(1);
     }
-
 
     .toast-in { animation: toast .25s ease; }
     @keyframes toast {
@@ -254,10 +261,10 @@
 
         <div class="relative flex w-full items-center gap-2 md:max-w-lg">
           <label class="block flex-1">
-            <span class="sr-only">Tìm theo tên sách hoặc môn học</span>
+            <span class="sr-only">Tìm theo môn học hoặc loại tài liệu</span>
             <span class="surface-card flex items-center gap-2.5 rounded-2xl px-3.5 py-2 transition focus-within:ring-2 focus-within:ring-[#1F3A6B]/20">
               <svg class="text-muted h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-              <input id="search" type="search" autocomplete="off" placeholder="Tìm tên sách, môn học hoặc chương trình..." class="text-main w-full bg-transparent text-sm outline-none" />
+              <input id="search" type="search" autocomplete="off" placeholder="Tìm môn học, loại giáo trình hoặc chương trình..." class="text-main w-full bg-transparent text-sm outline-none" />
             </span>
           </label>
           <div id="search-suggestions" class="surface-card absolute left-0 right-11 top-full z-40 mt-1.5 hidden overflow-hidden rounded-2xl shadow-xl"></div>
@@ -305,7 +312,7 @@
         </div>
       </div>
 
-      <main id="list" class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></main>
+      <main id="list" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></main>
     </div>
 
     <footer class="border-theme text-muted mt-10 border-t pt-6 text-center text-xs">
@@ -560,11 +567,8 @@
         <button type="button" data-close="post" class="btn-ghost rounded-full px-3 py-1.5 text-sm font-semibold" aria-label="Đóng">Đóng</button>
       </div>
       <div class="space-y-3.5">
-        <label class="text-main block text-sm font-semibold">Tên sách
-          <input name="title" required maxlength="120" class="form-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm font-normal" placeholder="Ví dụ: Giáo trình Tài chính công ty" />
-        </label>
         <label class="text-main block text-sm font-semibold">Môn học
-          <input name="course" required maxlength="120" class="form-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm font-normal" placeholder="FIN301 · Tài chính doanh nghiệp" />
+          <input name="course" required maxlength="120" class="form-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm font-normal" placeholder="Ví dụ: Tài chính doanh nghiệp" />
         </label>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label class="text-main block text-sm font-semibold">Trường
@@ -640,9 +644,6 @@
         <button type="button" id="edit-post-close" class="btn-ghost rounded-full px-3 py-1.5 text-sm font-semibold">Đóng</button>
       </div>
       <div class="space-y-3.5">
-        <label class="text-main block text-sm font-semibold">Tên sách
-          <input name="title" required maxlength="120" class="form-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm font-normal" />
-        </label>
         <label class="text-main block text-sm font-semibold">Môn học
           <input name="course" required maxlength="120" class="form-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm font-normal" />
         </label>
@@ -739,16 +740,13 @@
     const CART_KEY = "rebook.cart.v2";
 
     // ===== CẤU HÌNH SUPABASE =====
-    // Điền 2 giá trị dưới đây (Supabase → Project Settings → API).
-    // Thiếu cấu hình Supabase: ứng dụng dừng các thao tác dữ liệu, không chạy dữ liệu giả.
-    const SUPABASE_URL = "https://rdmnbwptpoulezdhnqdz.supabase.co";       // ví dụ: "https://abcdxyz.supabase.co"
-    const SUPABASE_ANON_KEY = "sb_publishable_nX8eA2vrnS9HAl6S7rjvnA_fVJDf4uU";  // khóa "anon public" (an toàn để đặt ở phía client)
+    const SUPABASE_URL = "https://rdmnbwptpoulezdhnqdz.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_nX8eA2vrnS9HAl6S7rjvnA_fVJDf4uU";
     const BUCKET = "book-images";
     const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
     const REMOTE = Boolean(sb);
-    const now = Date.now();
 
     const SUN_SVG = `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
     const MOON_SVG = `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
@@ -757,6 +755,39 @@
       if (program === "Bán phần") return "prog-partial";
       if (program === "Toàn phần") return "prog-full";
       return "prog-standard";
+    }
+
+    function getCourseName(it) {
+      return String(it?.course || it?.title || "Tài liệu môn học").trim();
+    }
+
+    function getTypesLabel(it) {
+      const list = Array.isArray(it?.types) && it.types.length ? it.types : ["Tài liệu"];
+      return list.join(", ");
+    }
+
+    function buildZaloMessage(it) {
+      const courseName = getCourseName(it);
+      const typesLabel = getTypesLabel(it);
+      const priceText = fmtPrice(getPricing(it).effective);
+      return `Chào bạn, mình thấy bạn đang pass môn "${courseName}" (${typesLabel}) trên ReBook với giá ${priceText}. Không biết tài liệu này còn không ạ? Nếu còn mình hẹn lấy được không?`;
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard?.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => {});
+      }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      } catch (_) {}
+      return Promise.resolve();
     }
 
     function getPreferredTheme() {
@@ -854,7 +885,7 @@
 
     function renderPriceBlock(it, size = "card") {
       const { base, hasSale, effective, discountPct } = getPricing(it);
-      const mainClass = size === "detail" ? "text-2xl font-extrabold text-brand" : "text-lg font-extrabold text-brand";
+      const mainClass = size === "detail" ? "text-2xl font-extrabold text-brand" : "text-xl font-extrabold text-brand";
       if (!hasSale) {
         return `<div class="flex items-baseline gap-2"><span class="${mainClass}">${fmtPrice(base)}</span></div>`;
       }
@@ -953,7 +984,7 @@
       const user = currentUser();
       if (!user) { toast("Bạn cần đăng nhập để cập nhật tin."); return false; }
       const { data, error } = await sb.from("listings").update({
-        title: it.title, course: it.course, school: it.school, program: it.program, year: it.year,
+        title: it.course, course: it.course, school: it.school, program: it.program, year: it.year,
         condition: it.condition, types: it.types, price: it.price, sale_price: it.salePrice || null,
         note: it.note || "", status: it.status || "available",
       }).eq("id", it.id).select("id");
@@ -966,6 +997,40 @@
       }, { onConflict: "listing_id" });
       if (contactError) { toast("Tin đã lưu nhưng cập nhật liên hệ thất bại: " + contactError.message); await fetchItemsRemote(); return false; }
       return true;
+    }
+
+    function extractStoragePath(url) {
+      try {
+        const u = new URL(url);
+        const marker = `/storage/v1/object/public/${BUCKET}/`;
+        const idx = u.pathname.indexOf(marker);
+        if (idx === -1) return "";
+        return decodeURIComponent(u.pathname.slice(idx + marker.length));
+      } catch (_) { return ""; }
+    }
+
+    async function deleteItem(id) {
+      const it = state.items.find((x) => x.id === id);
+      if (!it) return;
+      if (!isMineItem(it)) { toast("Bạn không có quyền xóa tin này."); return; }
+      const confirmed = window.confirm(`Bạn chắc chắn muốn xóa tin môn "${getCourseName(it)}"? Thao tác này không thể hoàn tác.`);
+      if (!confirmed) return;
+
+      const { error } = await sb.from("listings").delete().eq("id", it.id);
+      if (error) {
+        toast("Xóa tin thất bại: " + error.message);
+        return;
+      }
+      const storagePaths = (it.images || []).map(extractStoragePath).filter(Boolean);
+      if (storagePaths.length) {
+        sb.storage.from(BUCKET).remove(storagePaths).catch(() => {});
+      }
+      state.items = state.items.filter((x) => x.id !== id);
+      const nextCart = getCartIds().filter((x) => x !== id);
+      setCartIds(nextCart);
+      closeDetail();
+      renderList();
+      toast("Đã xóa tin đăng");
     }
 
     async function uploadImages(dataUrls, userId) {
@@ -1085,7 +1150,7 @@
       el.style.backgroundColor = "#1F3A6B";
       el.textContent = msg;
       wrap.appendChild(el);
-      setTimeout(() => el.remove(), 2500);
+      setTimeout(() => el.remove(), 2600);
     }
 
     function getSearchSuggestions(rawQuery) {
@@ -1096,9 +1161,9 @@
       const seen = new Set();
 
       for (const it of state.items) {
+        const courseName = getCourseName(it);
         const parts = [
-          { label: it.course || it.title, sub: `${it.program || "Tiêu chuẩn"} · ${it.school || ""}`, value: (it.course || it.title).split("·")[0].trim() },
-          { label: it.title, sub: `${it.course || ""} · ${fmtPrice(getPricing(it).effective)}`, value: it.title },
+          { label: courseName, sub: `${getTypesLabel(it)} · ${it.program || "Tiêu chuẩn"}`, value: courseName.split("·")[0].trim() },
         ];
         for (const c of parts) {
           const key = foldText(c.label);
@@ -1255,20 +1320,21 @@
 
       const itemsEl = document.getElementById("cart-items");
       if (!books.length) {
-        itemsEl.innerHTML = `<div class="badge-chip rounded-2xl border border-dashed border-[var(--border)] px-4 py-10 text-center text-xs">Giỏ hàng đang trống. Bấm "+ Thêm vào giỏ" trên thẻ sách nhé.</div>`;
+        itemsEl.innerHTML = `<div class="badge-chip rounded-2xl border border-dashed border-[var(--border)] px-4 py-10 text-center text-xs">Giỏ hàng đang trống. Bấm icon giỏ trên thẻ sách nhé.</div>`;
       } else {
         itemsEl.innerHTML = books.map((it) => {
           const pCls = progClass(it.program);
           const { effective, hasSale, discountPct } = getPricing(it);
+          const courseName = getCourseName(it);
           return `
             <div class="surface-card ${pCls} flex items-center gap-3 rounded-2xl p-2.5">
               <button type="button" data-cart-open="${esc(it.id)}" class="flex min-w-0 flex-1 items-center gap-3 text-left">
                 <div class="card-top-bar grid h-12 w-12 shrink-0 place-items-center rounded-xl text-[10px] font-extrabold">
-                  <span>${esc((it.course || "").split("·")[0].trim().slice(0, 6))}</span>
+                  <span>${esc(courseName.split("·")[0].trim().slice(0, 6))}</span>
                 </div>
                 <div class="min-w-0 flex-1">
-                  <p class="text-main truncate text-sm font-bold">${esc(it.title)}</p>
-                  <p class="text-muted text-[11px]">${esc(it.program || "Tiêu chuẩn")} · ${esc(it.condition || "Còn tốt")}</p>
+                  <p class="text-main truncate text-sm font-bold">${esc(courseName)}</p>
+                  <p class="text-muted truncate text-[11px]">${esc(getTypesLabel(it))} · ${esc(it.condition || "Còn tốt")}</p>
                   <div class="flex items-center gap-1.5">
                     <span class="text-brand text-sm font-extrabold">${fmtPrice(effective)}</span>
                     ${hasSale ? `<span class="text-sale text-[10px] font-extrabold">-${discountPct}%</span>` : ""}
@@ -1296,7 +1362,7 @@
       if (it.status === "sold") { toast("Tin này đã bán."); return; }
       const ids = getCartIds();
       if (ids.includes(id)) { setCartIds(ids.filter((x) => x !== id)); toast("Đã bỏ khỏi giỏ hàng"); }
-      else { setCartIds([...ids, id]); toast(`Đã thêm "${it.title}" vào giỏ`); }
+      else { setCartIds([...ids, id]); toast(`Đã thêm "${getCourseName(it)}" vào giỏ`); }
       renderList();
     }
 
@@ -1317,19 +1383,18 @@
     function buyOrContactSeller(id) {
       const it = state.items.find((x) => x.id === id);
       if (!it) return;
-      const msg = `Chào bạn, mình thấy bạn pass "${it.title}" trên ReBook (${fmtPrice(getPricing(it).effective)}). Sách còn không ạ?`;
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(msg).catch(() => {});
+      const msg = buildZaloMessage(it);
+      copyTextToClipboard(msg);
 
       const href = getSellerContactUrl(it);
       if (href) {
         window.open(href, "_blank", "noopener,noreferrer");
-        toast("Đã copy lời nhắn mẫu & mở liên hệ người bán");
+        toast("Đã copy câu hỏi mẫu & mở Zalo người bán");
       } else {
         openDetail(id);
-        toast("Chưa có link Zalo/SĐT hợp lệ, đã mở chi tiết tin");
+        toast(state.authUser ? "Đã copy câu hỏi mẫu — tin này chưa có link Zalo hợp lệ" : "Đăng nhập để xem Zalo người bán");
       }
     }
-
 
     function renderList() {
       renderAccountHeader();
@@ -1345,7 +1410,7 @@
         if (!matchYearBucket(it.year, f.years)) return false;
         if (!matchConditionBucket(it.condition, f.conditions)) return false;
         if (!matchPriceBucket(it, f.prices)) return false;
-        if (q && !foldText(`${it.title} ${it.course} ${it.school} ${it.program}`).includes(q)) return false;
+        if (q && !foldText(`${it.course} ${it.title} ${(it.types || []).join(" ")} ${it.school} ${it.program}`).includes(q)) return false;
         return true;
       });
       list.sort((a, b) => f.sort === "price" ? getPricing(a).effective - getPricing(b).effective : b.createdAt - a.createdAt);
@@ -1363,50 +1428,49 @@
       const cartIds = getCartIds();
       main.innerHTML = list.map((it) => {
         const pCls = progClass(it.program);
-        const firstType = (it.types && it.types[0]) || "Tài liệu";
-        const extraTypes = Math.max(0, (it.types?.length || 0) - 1);
+        const courseName = getCourseName(it);
+        const typesLabel = getTypesLabel(it);
         const sold = it.status === "sold";
         const mine = isMineItem(it);
         const inCart = cartIds.includes(it.id);
         return `
-          <article class="surface-card ${pCls} group flex flex-col overflow-hidden rounded-2xl transition hover:-translate-y-0.5 ${sold ? "opacity-70" : ""}">
+          <article class="surface-card ${pCls} group flex flex-col overflow-hidden rounded-2xl shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${sold ? "opacity-70" : ""}">
             <button type="button" data-open="${esc(it.id)}" class="flex flex-1 flex-col text-left">
-              <div class="card-top-bar flex w-full items-center justify-between gap-2 px-3.5 py-2 text-[11px] font-bold">
-                <span class="truncate">${esc((it.course || "").split("·")[0].trim() || firstType)}</span>
-                <span class="shrink-0 opacity-90">${sold ? "Đã bán" : esc(it.year)}</span>
+              <div class="card-top-bar flex w-full items-center justify-between gap-2 px-4 py-2 text-[11px] font-bold">
+                <span class="truncate opacity-95">${esc(it.school || "DUE")}</span>
+                <span class="shrink-0 rounded-full bg-black/15 px-2 py-0.5 text-[10px] font-extrabold">${sold ? "Đã bán" : esc(it.year)}</span>
               </div>
 
-              <div class="flex flex-1 flex-col px-3.5 py-3 pb-2">
-                <h3 class="text-main line-clamp-1 text-sm font-extrabold group-hover:opacity-80">${esc(it.title)}</h3>
-                <p class="text-muted mt-0.5 truncate text-[11px]">${esc(it.school || "")}</p>
+              <div class="flex flex-1 flex-col px-4 pb-3 pt-3.5">
+                <h3 class="text-main line-clamp-2 text-base font-extrabold leading-snug tracking-tight group-hover:opacity-80 sm:text-[17px]">${esc(courseName)}</h3>
+                <p class="text-brand mt-1 truncate text-xs font-bold">${esc(typesLabel)}</p>
 
-                <div class="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
-                  <span class="badge-chip rounded-full px-2 py-0.5">${esc(it.program || "Tiêu chuẩn")}</span>
-                  <span class="badge-chip rounded-full px-2 py-0.5">${esc(it.condition || "Còn tốt")}</span>
-                  <span class="badge-chip rounded-full px-2 py-0.5">${esc(firstType)}${extraTypes ? ` +${extraTypes}` : ""}</span>
+                <div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                  <span class="badge-chip rounded-full px-2.5 py-0.5">${esc(it.program || "Tiêu chuẩn")}</span>
+                  <span class="badge-chip rounded-full px-2.5 py-0.5">${esc(it.condition || "Còn tốt")}</span>
                 </div>
 
-                <div class="mt-auto pt-2.5">
+                <div class="mt-auto pt-3">
                   ${renderPriceBlock(it, "card")}
                 </div>
 
-                <div class="border-theme text-muted mt-2 flex items-center justify-between border-t pt-2 text-[11px]">
-                  <span class="text-main font-semibold">${esc(it.seller || "Bạn")}</span>
-                  <span>${timeAgo(it.createdAt)}</span>
+                <div class="border-theme text-muted mt-2.5 flex items-center justify-between border-t pt-2 text-[11px]">
+                  <span class="text-main truncate font-semibold">${esc(it.seller || "Bạn")}</span>
+                  <span class="shrink-0">${timeAgo(it.createdAt)}</span>
                 </div>
               </div>
             </button>
 
-            <div class="flex gap-1.5 px-3.5 pb-3">
+            <div class="flex gap-1.5 px-4 pb-3.5">
               ${sold
-                ? `<button type="button" disabled class="badge-chip w-full rounded-xl py-1.5 text-xs font-bold opacity-60">Đã bán</button>`
+                ? `<button type="button" disabled class="badge-chip w-full rounded-xl py-2 text-xs font-bold opacity-60">Đã bán</button>`
                 : `
-                  <button type="button" data-buy-now="${esc(it.id)}" class="btn-primary flex-1 rounded-xl py-1.5 text-xs font-bold transition hover:opacity-95">Mua / Liên hệ</button>
+                  <button type="button" data-buy-now="${esc(it.id)}" class="btn-primary flex-1 rounded-xl py-2 text-xs font-bold transition hover:opacity-95">Mua / Liên hệ</button>
                   <button type="button" data-cart-toggle="${esc(it.id)}" aria-label="${inCart ? "Bỏ khỏi đã lưu" : "Lưu sách"}" title="${inCart ? "Đã lưu" : "Lưu sách"}" class="grid w-9 shrink-0 place-items-center rounded-xl transition ${inCart ? "badge-chip" : "btn-secondary hover:opacity-85"}">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.5L22 7H6"/></svg>
                   </button>
                 `}
-              ${mine ? `<button type="button" data-edit-discount="${esc(it.id)}" class="btn-ghost rounded-xl px-2.5 py-1.5 text-xs font-bold">Chỉnh giá</button>` : ""}
+              ${mine ? `<button type="button" data-edit-discount="${esc(it.id)}" class="btn-ghost rounded-xl px-2.5 py-2 text-xs font-bold">Chỉnh giá</button>` : ""}
             </div>
           </article>
         `;
@@ -1422,7 +1486,7 @@
       const it = state.items.find((x) => x.id === id);
       if (!it) return;
       state.editingDiscountId = id;
-      document.getElementById("discount-book-name").textContent = it.title;
+      document.getElementById("discount-book-name").textContent = `${getCourseName(it)} (${getTypesLabel(it)})`;
       const baseInp = document.getElementById("discount-base-input");
       const inp = document.getElementById("discount-input");
       baseInp.value = Number(it.price || 0).toLocaleString("vi-VN");
@@ -1443,8 +1507,7 @@
       const form = document.getElementById("edit-post-form");
       form.school.innerHTML = SCHOOLS.map((s) => `<option ${s === it.school ? "selected" : ""}>${esc(s)}</option>`).join("");
       form.program.innerHTML = PROGRAMS.map((p) => `<option ${p === it.program ? "selected" : ""}>${esc(p)}</option>`).join("");
-      form.title.value = it.title || "";
-      form.course.value = it.course || "";
+      form.course.value = getCourseName(it);
       form.price.value = Number(it.price || 0).toLocaleString("vi-VN");
       form.salePrice.value = it.salePrice ? Number(it.salePrice).toLocaleString("vi-VN") : "";
       form.year.value = it.year || 2026;
@@ -1471,6 +1534,8 @@
       const it = state.items.find((x) => x.id === id);
       if (!it) return;
       const pCls = progClass(it.program);
+      const courseName = getCourseName(it);
+      const typesLabel = getTypesLabel(it);
       const imgs = Array.isArray(it.images) ? it.images : [];
       const inCart = getCartIds().includes(it.id);
       const mine = isMineItem(it);
@@ -1488,7 +1553,8 @@
                 <span>·</span>
                 <span>Năm ${esc(it.year || "")}</span>
               </div>
-              <h2 id="detail-title" class="text-xl font-extrabold leading-snug tracking-tight sm:text-2xl">${esc(it.course || it.title)}</h2>
+              <h2 id="detail-title" class="text-xl font-extrabold leading-snug tracking-tight sm:text-2xl">${esc(courseName)}</h2>
+              <p class="text-xs font-bold opacity-95 sm:text-sm">${esc(typesLabel)}</p>
             </div>
             <button type="button" data-close="detail" class="shrink-0 rounded-full bg-black/20 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-black/35">Đóng</button>
           </div>
@@ -1496,19 +1562,12 @@
 
         <div class="flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
           <div class="border-theme flex flex-wrap items-center justify-between gap-3 border-b pb-3">
-            <div>
-              <p class="text-muted text-[11px] font-bold uppercase tracking-wider">Tên tài liệu</p>
-              <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <p class="text-main text-base font-extrabold sm:text-lg">${esc(it.title)}</p>
-                <span class="badge-chip rounded-full px-2.5 py-0.5 text-xs font-bold">${esc(it.program || "Tiêu chuẩn")}</span>
-                <span class="badge-chip rounded-full px-2.5 py-0.5 text-xs font-bold">${esc(it.condition || "Còn tốt")}</span>
-              </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+              ${(it.types || ["Tài liệu"]).map((t) => `<span class="badge-chip rounded-full px-3 py-1">${esc(t)}</span>`).join("")}
+              <span class="badge-chip rounded-full px-3 py-1">${esc(it.program || "Tiêu chuẩn")}</span>
+              <span class="badge-chip rounded-full px-3 py-1">${esc(it.condition || "Còn tốt")}</span>
             </div>
             ${renderPriceBlock(it, "detail")}
-          </div>
-
-          <div class="flex flex-wrap gap-2 text-xs font-semibold">
-            ${(it.types || ["Tài liệu"]).map((t) => `<span class="badge-chip rounded-full px-3 py-1">${esc(t)}</span>`).join("")}
           </div>
 
           <section class="badge-chip rounded-2xl p-3.5">
@@ -1538,7 +1597,7 @@
               <p class="text-muted text-xs">${mine ? "Tin bạn đã đăng" : "Người bán"} · ${timeAgo(it.createdAt)}</p>
             </div>
             ${mine ? `
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <button type="button" id="detail-edit-btn" title="Chỉnh sửa toàn bộ tin" aria-label="Chỉnh sửa toàn bộ tin" class="btn-ghost grid h-8 w-8 place-items-center rounded-xl hover:opacity-85">
                   <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 </button>
@@ -1546,25 +1605,35 @@
                 <button type="button" id="toggle-sold-btn" class="btn-secondary rounded-xl px-3 py-1.5 text-xs font-bold">
                   ${it.status === "sold" ? "Mở bán lại" : "Đánh dấu đã bán"}
                 </button>
+                <button type="button" id="detail-delete-btn" class="btn-danger rounded-xl px-3 py-1.5 text-xs font-bold">Xóa tin</button>
               </div>
             ` : ""}
           </div>
         </div>
 
-        <div class="border-theme grid shrink-0 grid-cols-1 gap-2 border-t px-5 py-3.5 sm:grid-cols-3 sm:px-6">
+        <div class="border-theme grid shrink-0 grid-cols-1 gap-2 border-t px-5 py-3.5 sm:grid-cols-2 sm:px-6">
           ${it.status === "sold"
             ? `<button type="button" disabled class="badge-chip rounded-2xl py-3 text-xs font-bold opacity-60">Đã bán</button>`
             : `<button type="button" id="detail-cart-btn" class="rounded-2xl py-3 text-xs font-bold ${inCart ? "badge-chip" : "btn-primary"}">${inCart ? "✓ Đã có trong giỏ" : "+ Thêm vào giỏ"}</button>`}
-          ${state.authUser && zaloHref ? `<a href="${esc(zaloHref)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="btn-ghost rounded-2xl py-3 text-center text-xs font-bold">Nhắn Zalo</a>` : `<button type="button" id="detail-login-contact" class="btn-secondary rounded-2xl py-3 text-xs font-bold">${state.authUser ? "Chưa có thông tin liên hệ" : "Đăng nhập để xem liên hệ"}</button>`}
+          ${state.authUser && zaloHref
+            ? `<a href="${esc(zaloHref)}" id="detail-zalo-link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="btn-secondary rounded-2xl py-3 text-center text-xs font-bold">Nhắn Zalo (tự copy câu hỏi)</a>`
+            : `<button type="button" id="detail-login-contact" class="btn-secondary rounded-2xl py-3 text-xs font-bold">${state.authUser ? "Chưa có thông tin liên hệ" : "Đăng nhập để xem liên hệ"}</button>`}
         </div>
       `;
 
       body.querySelectorAll("[data-close='detail']").forEach((b) => b.addEventListener("click", closeDetail));
       body.querySelectorAll("[data-lb]").forEach((img) => img.addEventListener("click", () => openLightbox(imgs, Number(img.dataset.lb))));
       body.querySelector("#detail-cart-btn")?.addEventListener("click", () => { addToCart(it.id); openDetail(it.id); });
-      body.querySelector("#detail-login-contact")?.addEventListener("click", () => { closeDetail(); openAuth("login"); });
+      body.querySelector("#detail-login-contact")?.addEventListener("click", () => {
+        if (!state.authUser) { closeDetail(); openAuth("login"); }
+      });
+      body.querySelector("#detail-zalo-link")?.addEventListener("click", () => {
+        copyTextToClipboard(buildZaloMessage(it));
+        toast("Đã copy câu hỏi mẫu! Dán vào Zalo gửi người bán nhé.");
+      });
       body.querySelector("#detail-edit-btn")?.addEventListener("click", () => { closeDetail(); openEditPostModal(it.id); });
       body.querySelector("#detail-discount-btn")?.addEventListener("click", () => { closeDetail(); openDiscountModal(it.id); });
+      body.querySelector("#detail-delete-btn")?.addEventListener("click", () => deleteItem(it.id));
       body.querySelector("#toggle-sold-btn")?.addEventListener("click", async () => {
         it.status = it.status === "sold" ? "available" : "sold";
         await syncItem(it); renderList(); openDetail(it.id);
@@ -1677,11 +1746,10 @@
       const books = getCartIds().map((id) => state.items.find((x) => x.id === id)).filter((b) => b && b.status !== "sold");
       if (!books.length) { toast("Giỏ hàng chưa có sách còn bán."); return; }
       const total = books.reduce((s, b) => s + getPricing(b).effective, 0);
-      const lines = books.map((b, i) => `${i + 1}. ${b.title} (${b.program}) - ${fmtPrice(getPricing(b).effective)}${b.contact ? ` [Zalo: ${b.contact}]` : ""}`);
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(`Danh sách ReBook (${books.length} cuốn, tổng ${fmtPrice(total)}):\n` + lines.join("\n")).catch(() => {});
+      const lines = books.map((b, i) => `${i + 1}. ${getCourseName(b)} (${getTypesLabel(b)}) - ${fmtPrice(getPricing(b).effective)}${b.contact ? ` [Zalo: ${b.contact}]` : ""}`);
+      copyTextToClipboard(`Danh sách ReBook (${books.length} cuốn, tổng ${fmtPrice(total)}):\n` + lines.join("\n"));
       toast("Đã copy danh sách giỏ hàng gửi Zalo!");
     });
-
 
     document.querySelectorAll("[data-select-all]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1827,11 +1895,12 @@
       const oldLabel = btn.textContent;
       btn.disabled = true; if (REMOTE) btn.textContent = "Đang đăng...";
       try {
+        const courseVal = String(fd.get("course")).trim();
         const base = {
-          title: String(fd.get("title")).trim(), course: String(fd.get("course")).trim(),
+          title: courseVal, course: courseVal,
           school: fd.get("school"), program: fd.get("program"), price: priceNum,
           year: Number(fd.get("year")), condition: fd.get("condition"), types,
-          note: String(fd.get("note") || "").trim(), contact: String(fd.get("contact")).trim(),
+          note: String(fd.get("note") || "").trim(), contact: contactValue,
         };
         const imageUrls = await uploadImages(state.draftImages, u.id);
         const { data, error } = await sb.from("listings").insert({
@@ -1876,8 +1945,9 @@
       if (!getSellerContactUrl({ contact: contactValue })) { err.textContent = "Nhập số điện thoại hợp lệ hoặc đường dẫn Zalo (https://zalo.me/...)."; err.classList.remove("hidden"); return; }
       err.classList.add("hidden");
 
-      it.title = String(fd.get("title") || "").trim();
-      it.course = String(fd.get("course") || "").trim();
+      const courseVal = String(fd.get("course") || "").trim();
+      it.title = courseVal;
+      it.course = courseVal;
       it.school = fd.get("school");
       it.program = fd.get("program");
       it.price = priceNum;
@@ -1886,7 +1956,7 @@
       it.condition = fd.get("condition");
       it.types = types;
       it.note = String(fd.get("note") || "").trim();
-      it.contact = String(fd.get("contact") || "").trim();
+      it.contact = contactValue;
 
       const saved = await syncItem(it);
       if (!saved && REMOTE) return;
