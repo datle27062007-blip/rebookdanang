@@ -301,7 +301,7 @@
             <span class="sr-only">Tìm theo môn học hoặc loại tài liệu</span>
             <span class="surface-card flex items-center gap-2.5 rounded-2xl px-3.5 py-2 transition focus-within:ring-2 focus-within:ring-[#1F3A6B]/20">
               <svg class="text-muted h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-              <input id="search" type="search" autocomplete="off" placeholder="Tìm môn học (có thể gõ tắt: KTTC, TCDN...)" class="text-main w-full bg-transparent text-sm outline-none" />
+              <input id="search" type="search" autocomplete="off" placeholder="Tìm môn học" class="text-main w-full bg-transparent text-sm outline-none" />
             </span>
           </label>
           <div id="search-suggestions" class="surface-card absolute left-0 right-11 top-full z-40 mt-1.5 hidden overflow-hidden rounded-2xl shadow-xl"></div>
@@ -2246,10 +2246,10 @@
     // ===== KHỞI TẠO THANH CHỮ CHẠY NGANG =====
     (function initTicker() {
       const notices = [
-        "Pass xong nhớ bấm Đã bán hoặc Xóa tin nhé — đỡ mất công trả lời tin nhắn hỏi mua mãi.",
+        "Pass xong nhớ bấm Đã bán hoặc Xóa tin nhé — đỡ mất công trả lời tin nhắn hỏi mua.",
         "Kiểm tra kỹ ấn bản, số trang và ghi chú trước khi chốt nhận.",
-        "Gõ tắt KTTC, TCDN, NLKT... vẫn tìm ra tên môn chuẩn.",
-        "Ưu tiên hẹn giao nhận rõ ràng, lịch sự quanh khu vực trường.",
+    
+        "Ưu tiên hẹn giao nhận rõ ràng, lịch sự.",
       ];
       const track = document.getElementById("ticker-track");
       if (!track) return;
